@@ -1,0 +1,4 @@
+<?php
+namespace App\Services;
+use App\Models\WhatsAppCampaign; use App\Models\WhatsAppEvent;
+class WhatsAppCampaignReportService { public function build(WhatsAppCampaign $c): array { $t=$c->recipients()->count(); return ['campaign'=>$c,'total_recipients'=>$t,'queued_count'=>$c->queued_count,'sent_count'=>$c->sent_count,'delivered_count'=>$c->delivered_count,'read_count'=>$c->read_count,'failed_count'=>$c->failed_count,'skipped_count'=>$c->recipients()->where('status','skipped')->count(),'delivery_rate'=>$t?round($c->delivered_count/$t*100,2):0,'read_rate'=>$t?round($c->read_count/$t*100,2):0,'failure_breakdown'=>$c->recipients()->where('status','failed')->selectRaw('last_error,count(*) total')->groupBy('last_error')->get(),'recipient_breakdown'=>$c->recipients()->selectRaw('status,count(*) total')->groupBy('status')->get(),'timeline'=>WhatsAppEvent::where('whatsapp_campaign_id',$c->id)->latest()->limit(200)->get()]; }}
