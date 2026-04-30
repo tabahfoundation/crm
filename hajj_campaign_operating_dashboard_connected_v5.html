@@ -1,0 +1,1410 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hajj Campaign Operating Dashboard - Connected v5</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background:#f8f6f1; }
+    .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .scrollbar-thin::-webkit-scrollbar { width: 7px; height: 7px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background:#d6d3d1; border-radius: 999px; }
+    textarea, input, select { outline: none; }
+    @keyframes floatSoft { 0%,100%{ transform: translateY(0px);} 50%{ transform: translateY(-6px);} }
+    @keyframes fadeUp { from{ opacity:0; transform: translateY(10px);} to{ opacity:1; transform: translateY(0);} }
+    @keyframes glowPulse { 0%,100%{ box-shadow:0 0 0 rgba(217,177,88,0);} 50%{ box-shadow:0 0 28px rgba(217,177,88,.22);} }
+    .animate-fade-up { animation: fadeUp .45s ease both; }
+    .soft-float { animation: floatSoft 6s ease-in-out infinite; }
+    .glow-card { animation: glowPulse 4s ease-in-out infinite; }
+    .glass-card { background: rgba(255,255,255,.82); backdrop-filter: blur(10px); }
+    .hover-lift { transition: transform .22s ease, box-shadow .22s ease; }
+    .hover-lift:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(28,25,23,.10); }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useEffect, useMemo, useState } = React;
+
+const visualAssets = {
+  hero: 'https://pub-988c02c2af154af0bcd106cb7174c320.r2.dev/HAJ/dashboard-hero-hajj-campaign-ar-v01.webp',
+  rolesGuide: 'https://pub-988c02c2af154af0bcd106cb7174c320.r2.dev/HAJ/dashboard-roles-guide-hajj-campaign-rtl-ar-v01.webp',
+  visualIdentity: 'https://pub-988c02c2af154af0bcd106cb7174c320.r2.dev/HAJ/dashboard-visual-identity-hajj-campaign-ar-v01.webp',
+  designDosDonts: 'https://pub-988c02c2af154af0bcd106cb7174c320.r2.dev/HAJ/dashboard-design-dos-donts-hajj-campaign-ar-v01.webp',
+  roadmap: ''
+};
+
+const APP_PASSWORD = 'HAJJ47';
+const teamMembers = ['M.M','H.A','M.E','I.M','A.B'];
+
+// --- CENTRAL STORAGE CONFIG ---
+// ضع رابط Google Apps Script Web App هنا لتفعيل الحفظ المركزي.
+// إذا بقي فارغًا ستعمل اللوحة محليًا عبر localStorage مع إمكانية التصدير.
+const DASHBOARD_CONFIG = {
+  apiUrl: '',
+  apiToken: 'HAJJ_DASHBOARD_TOKEN_CHANGE_ME'
+};
+
+
+// --- DATA ---
+
+
+const campaignData = [
+{ id: 1, day: 1, phase: 'الشوق', title: 'إذا لم تشعر بحنين', type: 'Reel', platform: 'IG/FB/Shorts', audience: 'عام',
+xPriority: 'عالية', transPriority: 'متوسطة', status: 'لم يبدأ', reviewStatus: 'يحتاج مطابقة',
+coverText: 'إذا لم تشعر بحنين… ففتّش قلبك',
+screenText: 'الحنين إلى بيت الله علامة حياة القلب / من لم يُرزق الحج بجسده لا يُحرم الشوق والدعاء والعمل / اللهم ارزقنا\nحج بيتك الحرام.',
+caption: 'الحنين إلى بيت الله ليس شعورًا عابرًا، بل علامة حياة في القلب. ومن لم يُرزق الحج هذا العام، فلا يحرم نفسه من\nالشوق والاستعداد. فقد لا يكون الجسد في الطريق، لكن القلب يستطيع أن يكون حاضرًا مع الله. **اللهم ارزقنا حج بيتك الحرام،\nوارزقنا قلبًا يحنّ إلى ما تحب.**',
+comment: 'ما أكثر مشهد من الحج يوقظ الحنين في قلبك؟',
+story: 'الحنين إلى بيت الله نعمة… لا تطفئها الغفلة.',
+xText: 'الحنين إلى بيت الله ليس مجرد رغبة في السفر، بل علامة حياة في القلب. ومن لم يُرزق الحج بجسده، فلا يفرّط في الشوق\nوالدعاء والعمل الصالح.',
+visuals: 'لقطة هادئة للكعبة من بعيد أو طريق يرمز للسفر. إيقاع بطيء لا حزين.'
+},
+{ id: 2, day: 2, phase: 'الشوق', title: 'كيف لا تحن القلوب؟', type: 'Static', platform: 'IG/FB', audience: 'عام',
+xPriority: 'عالية', transPriority: 'عالية', status: 'لم يبدأ', reviewStatus: 'قريب من الأصل',
+coverText: 'كيف لا تحنُّ القلوب؟ / إذا كان قصد البيت في حقيقته قصدًا لربّ البيت.',
+screenText: '',
+caption: 'كيف يعلم المؤمن أن لربه بيتًا في الأرض، أمر عباده أن يقصدوه، ثم لا تتحرك في قلبه أشواق الورود على هذه المواطن؟\nإن قصد البيت في حقيقته ليس مجرد انتقال إلى مكان، بل هو قصدٌ لربّ البيت جل جلاله، وتوجهٌ إليه، ووقوفٌ على أبواب رحمته.\n**الحج رحلة الجسد إلى البيت، ورحلة القلب إلى الله.**',
+comment: 'احفظ هذا المعنى واقرأه قبل رحلة الحج.',
+story: 'كيف لا تحنّ القلوب؟ قصد البيت… قصدٌ لربّ البيت.',
+xText: 'الحج ليس انتقالًا إلى مكان فقط، بل إقبالٌ على ربّ البيت.',
+visuals: 'تصميم اقتباس بسيط؛ الكعبة من بعيد؛ النص هو البطل.'
+},
+{ id: 3, day: 3, phase: 'الشوق', title: 'لم تُرزق الحج؟', type: 'Reel + Story', platform: 'IG/FB/Shorts', audience: 'غير\nالحاج', xPriority: 'عالية', transPriority: 'عالية', status: 'لم يبدأ', reviewStatus: 'مستلهم',
+coverText: 'لم تُرزق الحج؟ لا تُغلق أبواب القرب',
+screenText: 'النية باب / الذكر باب / الصدقة باب / الدعاء باب / الله لا يضيّع شوقًا صادقًا.',
+caption: 'ليس كل من لم يصل إلى البيت محرومًا من القرب. وقد يجزل الله للعبد المشتاق أجرًا بحسن النية وصدق العمل، ويفتح له\nمن أبواب الطاعة ما يقرّبه إليه: صلاة، وذكر، وبر، وصدقة، وصيام، وخدمة، ودعاء صادق. من لم يُكتب له الحج هذا العام، فليحفظ\nقلبه من الحسرة المعطّلة، وليحوّل الشوق إلى عمل.',
+comment: 'اكتب نية صالحة تريد أن تعيش بها هذه العشر.',
+story: 'لم تحج بجسدك؟ لا تغب بقلبك.',
+xText: 'من لم يُرزق الحج هذا العام، لا يجعل الحسرة تعطل قلبه. النية الصادقة وأبواب العمل مفتوحة.',
+visuals: 'شخص يدعو في بيته أو مصحف وسجادة. تجنب مشاهد الحرم الكثيفة حتى لا تزيد إحساس الحرمان.'
+},
+{ id: 4, day: 4, phase: 'الاستعداد', title: 'هيّئ قلبك قبل حقيبتك', type: 'Carousel', platform: 'IG/FB', audience:
+'الحاج', xPriority: 'متوسطة', transPriority: 'عالية', status: 'لم يبدأ', reviewStatus: 'قريب من الأصل',
+coverText: 'هيّئ قلبك قبل حقيبتك',
+screenText: '1) هيّئ قلبك قبل حقيبتك. 2) املأ قلبك بنور الحق. 3) تذلل بين يدي عظمة الله. 4) لا تغتر بنفسك. 5) أحسن الظن\nبالله. 6) وأحسن الظن بخلق الله. 7) الحج يبدأ من القلب قبل الطريق.',
+caption: 'أيها الحاج، قبل أن تهيئ حقيبتك، هيئ قلبك. ادخل إلى الحج بقلب ممتلئ بنور الحق، متذلل بين يدي عظمة الله، غير\nمغتر بنفسه، محسن الظن بربه وبخلقه. **الحج يبدأ من القلب قبل الطريق.**',
+comment: 'ما المعنى الذي يحتاج قلبك أن يستحضره قبل الحج؟',
+story: 'هيّئ قلبك للحج. القلب يسبق الجسد إلى الله.',
+xText: 'قبل أن تهيئ حقيبتك للحج، هيئ قلبك: نور، تذلل، حسن ظن بالله، رحمة بالخلق، وافتقار صادق.',
+visuals: 'كاروسيل 7 شرائح؛ كل شريحة عبارة واحدة؛ خلفيات حقيبة/إحرام/مصحف/دعاء.'
+},
+{ id: 5, day: 5, phase: 'الآداب', title: 'رفقة ولسان', type: 'Carousel', platform: 'IG/FB', audience: 'الحاج',
+xPriority: 'عالية', transPriority: 'متوسطة', status: 'لم يبدأ', reviewStatus: 'مستلهم',
+coverText: 'رفقة تعينك… ولسان يحفظ حجك',
+screenText: '1) رفقة تعينك ولسان يحفظ حجك. 2) اختر من يعينك على الذكر. 3) ومن يحرك فيك همة الطاعة. 4) ومن يصبر معك على\nالمشقة. 5) احفظ لسانك من اللغو والغيبة والنميمة. 6) انشغل بما يجمع قلبك على الله. 7) أكثر الناس خدمةً لرفقته أعظمهم حظًا\nمن القرب.',
+caption: 'في الحج تظهر حقيقة الصحبة، ويظهر أثر اللسان. اختر رفقة تعينك على الذكر، وتحرك فيك همة الطاعة، وتصبر معك على\nالمشقة، وتناصحك في الخير. واحفظ لسانك من اللغو والغيبة والنميمة والكذب والاستهزاء.',
+comment: 'أرسلها إلى رفيق حجك، واكتبا معًا نية الصحبة على الطاعة.',
+story: 'الصاحب في الحج إمّا عونٌ أو شاغل. ليس كل كلام يليق في رحلة إلى الله… واللغو أول ما يُصان عنه.',
+xText: 'من آداب الحج: رفقة تعينك على الذكر، ولسان محفوظ من اللغو.',
+visuals: 'صور حجاج من بعيد، رموز مساعدة وخدمة، لا وجوه قريبة.'
+},
+{ id: 6, day: 6, phase: 'العشر والعمل الصالح', title: 'بدأت أفضل أيام العمل', type: 'Reel', platform: 'IG/FB/Shorts',
+audience: 'عام', xPriority: 'عالية', transPriority: 'عالية', status: 'لم يبدأ', reviewStatus: 'مستلهم',
+coverText: 'بدأت أفضل أيام العمل',
+screenText: 'موسم العمل الصالح / ذكر / صيام / صدقة / دعاء / صلة رحم / لا تجعلها تمر كغيرها.',
+caption: 'بدأت العشر الأول من ذي الحجة؛ موسم العمل الصالح، والذكر، والتكبير، والصيام، والصدقة، وتجديد الصلة بالله. هذه\nالأيام ليست للحجاج وحدهم، بل باب مفتوح لكل من أراد القرب.',
+comment: 'ما العمل الذي ستلتزم به في هذه العشر؟',
+story: 'بدأت العشر… لا تجعلها تمر كغيرها.',
+xText: 'بدأت العشر الأول من ذي الحجة. اجعل لها وردًا من الذكر، ونصيبًا من الصيام، وبابًا من الصدقة، ودعاءً لا ينقطع.',
+visuals: 'شروق، مصحف، تسبيح، يد تكتب خطة.'
+},
+{ id: 7, day: 7, phase: 'العشر والعمل الصالح', title: 'أبواب القرب ليست بعيدة', type: 'Reel', platform: 'IG/FB/Shorts',
+audience: 'غير الحاج', xPriority: 'عالية', transPriority: 'عالية', status: 'لم يبدأ', reviewStatus: 'مستلهم',
+coverText: 'أبواب القرب ليست بعيدة',
+screenText: 'صلاة بخشوع / ذكر بحضور / صدقة خفية / برّ وخدمة / دعاء صادق / من صدق وجد الطريق.',
+caption: 'قد لا تكون في طريقك إلى مكة، لكن أبواب القرب إلى الله ليست بعيدة عنك. في كل يوم تستطيع أن تفتح لنفسك بابًا من\nصلاة، أو ذكر، أو بر، أو خدمة، أو صدقة، أو دعاء.',
+comment: 'شاركها مع من لم يُرزق الحج هذا العام.',
+story: 'من لم يذهب إلى البيت… فليكثر من أبواب القرب.',
+xText: 'لا تجعل عدم الحج سببًا للانقطاع. أبواب القرب مفتوحة: ذكر، صدقة، بر، صيام، دعاء، خدمة، علم.',
+visuals: 'مشاهد يومية بسيطة، لا تجعل التصميم مرتبطًا بالحج فقط.'
+},
+{ id: 8, day: 8, phase: 'العشر والعمل الصالح', title: 'اذكره يذكرك', type: 'Static', platform: 'IG/FB', audience: 'عام',
+xPriority: 'عالية', transPriority: 'عالية', status: 'لم يبدأ', reviewStatus: 'قريب من الأصل',
+coverText: 'اذكره… يذكرك / أعظم ما في الذكر أن الله يذكر من ذكره.',
+screenText: '',
+caption: 'استشعر عظمة أن يكرمك الله تعالى بمجرد أن تذكره، فيذكرك هو جل جلاله. في الحديث القدسي: **أنا عند ظن عبدي بي،\nوأنا معه حين يذكرني، فإن ذكرني في نفسه ذكرته في نفسي، وإن ذكرني في ملأ ذكرته في ملأ خير منهم.** (متفق عليه)',
+comment: 'اجعل لك ورد ذكر يومي في هذه العشر.',
+story: 'اذكره… يذكرك. في الطريق، في العمل، في الانتظار… لا تغفل عن الذكر.',
+xText: 'أعظم ما في الذكر أن الله يذكر من ذكره. اجعل لك في هذه العشر وردًا لا تتركه.',
+visuals: 'خلفية شبه فارغة؛ مسبحة/يد دعاء/ضوء.'
+},
+{ id: 9, day: 9, phase: 'العشر والعمل الصالح', title: 'الجهد منك والبلاغ من الله', type: 'Static', platform: 'IG/FB',
+audience: 'عام', xPriority: 'عالية', transPriority: 'متوسطة', status: 'لم يبدأ', reviewStatus: 'مستلهم',
+coverText: 'الجهد منك… والبلاغ من الله / عليك الأذان… وعلينا البلاغ.',
+screenText: '',
+caption: 'من معاني الحج الكبرى أن يعمل المؤمن ظاهرًا، ويتوكل باطنًا. ففي المعنى الإيماني العميق: "عليك الأذان وعلينا\nالبلاغ" يتعلم العبد أن يبذل السبب، ويحسن العمل، ثم يعلم أن النفع وبلوغ المقاصد كله من الله تعالى.',
+comment: 'ما الأمر الذي تحتاج أن تبذل فيه السبب وتفوّض أثره إلى الله؟',
+story: 'ابذل السبب… وفوّض الأثر.',
+xText: 'من دروس الحج: اعمل ظاهرًا، وتوكل باطنًا. ابذل السبب، ولا تَستَنِد إلى ما تحدثه أنت بل إلى ما يفعله الله.',
+visuals: 'أفق واسع أو طريق مفتوح أو رمز للنداء.'
+},
+{ id: 10, day: 10, phase: 'العشر والعمل الصالح', title: 'لماذا نطلب المغفرة؟', type: 'Reel', platform: 'IG/FB/Shorts',
+audience: 'عام', xPriority: 'عالية', transPriority: 'متوسطة', status: 'لم يبدأ', reviewStatus: 'قريب من الأصل',
+coverText: 'لماذا نطلب المغفرة؟',
+screenText: 'ليست كلمة باللسان فقط / إنها رجوع / واعتراف بالفقر / وطلب لستر الذنب وأثره.',
+caption: 'طلب المغفرة ليس مجرد ترديد كلمة باللسان. إنه اعتراف بالفقر إلى الله، ورجوع من الغفلة، وتجديد للعهد، وطلب لستر\nالذنب وأثره. استغفر لأنك عرفت حاجتك الدائمة إلى رحمة الله.',
+comment: 'ابدأ اليوم باستغفار صادق.',
+story: 'المغفرة ليست كلمة فقط… بل رجوع إلى الله.',
+xText: 'الاستغفار رجوع، لا لفظ عابر.',
+visuals: 'مصحف، انحناء رأس، ضوء فجري، نبرة مراجعة لا حزن ثقيل.'
+},
+{ id: 11, day: 11, phase: 'العشر والعمل الصالح', title: 'لماذا يجمعنا الحج وتفرقنا الحياة؟', type: 'Reel + X', platform:
+'IG/FB/X', audience: 'عام', xPriority: 'عالية جداً', transPriority: 'عالية جداً', status: 'لم يبدأ', reviewStatus: 'قريب\nمن الأصل',
+coverText: 'لماذا يجمعنا الحج وتفرّقنا الحياة؟',
+screenText: 'ألوان مختلفة / لغات مختلفة / مذاهب وبلدان مختلفة / نداء واحد / قبلة واحدة / وحدة الأمة تبدأ من إصلاح\nالتعامل.',
+caption: 'في الحج نرى المسلمين من كل أرض، بألوانهم، ولغاتهم، ومذاهبهم، وطبقاتهم، يقفون في هيئة واحدة، ويلبّون نداءً\nواحدًا، ويتجهون إلى قبلة واحدة. لكن السؤال المؤلم: لماذا يجمعنا الحج، ثم تفرّقنا الحياة؟ الحج يعلّمنا أن اجتماع القلوب\nممكن، وأن الاختلاف لا ينبغي أن يتحول إلى قطيعة.',
+comment: 'ما الدرس الذي ينبغي أن نأخذه من اجتماع الحجاج؟',
+story: 'الحج يجمعنا… فماذا فرّقنا؟',
+xText: 'ثريد قصير: في الحج يجتمع المسلمون من كل أرض، يلبّون نداءً واحدًا. فلماذا يجمعنا الحج وتفرقنا الحياة؟ الاختلاف لا\nيلزم أن يكون قطيعة، ووحدة الأمة تبدأ من إصلاح التعامل.',
+visuals: 'تنوع الحجاج، نبرة تفكرية لا سياسية حادة.'
+},
+{ id: 12, day: 12, phase: 'العشر والعمل الصالح', title: 'الحج مدرسة لتربية الذات', type: 'Reel', platform:
+'IG/FB/Shorts', audience: 'عام', xPriority: 'عالية', transPriority: 'عالية جداً', status: 'لم يبدأ', reviewStatus:
+'مستلهم',
+coverText: 'الحج مدرسة لتربية الذات',
+screenText: 'تهذيب للروح / كسر لحظوظ النفس / تدريب على التجرّد / احتمال للمشقة / الحج يكشف النفس ثم يربيها.',
+caption: 'الحج ليس انتقالًا في المكان فقط، بل مدرسة لتربية النفس من الداخل. فيه يتعلم الإنسان كسر حظوظ نفسه، والتجرد من\nزينة الدنيا، وتدريب الروح على الافتقار إلى الله واحتمال المشقة طمعاً في رضاه.',
+comment: 'ما الخلق الذي تريد أن تخرج به من هذا الموسم؟',
+story: 'الحج ليس رحلة مكان فقط… بل مدرسة نفس.',
+xText: 'الحج مدرسة لتربية الذات من الداخل: تجرد، كسر لحظوظ النفس، وافتقار صادق إلى الله.',
+visuals: 'زحام منضبط ومساعدة وصبر وانتظار.'
+},
+{ id: 13, day: 13, phase: 'التروية وعرفة', title: 'لماذا سُمّي يوم التروية؟', type: 'Reel + Carousel', platform:
+'IG/FB', audience: 'عام', xPriority: 'متوسطة', transPriority: 'متوسطة', status: 'لم يبدأ', reviewStatus: 'مستلهم',
+coverText: 'لماذا سُمّي يوم التروية؟',
+screenText: 'بداية الدخول العملي في أيام الحج / ليس استعدادًا للجسد فقط / بل تهيئة للقلب واللسان والنية / استعد لعرفة من\nالآن.',
+caption: 'يوم التروية هو بداية الدخول العملي في أيام الحج العظمى. ومعناه لا يقف عند الاسم، بل يذكّر الحاج بأن يستعد\nبجسده للمناسك، وبقلبه لعرفة، وبلسانه للذكر، وبنيته للتجرد لله.',
+comment: 'استعد لعرفة من الآن بقلب حاضر.',
+story: 'اليوم يوم التروية… فلا يكن استعدادك جسديًا فقط.',
+xText: 'التهيئة ليست للجسد وحده؛ بل للقلب واللسان والنية.',
+visuals: 'عبارة 8 ذو الحجة، مشاهد إحرام واستعداد.'
+},
+{ id: 14, day: 14, phase: 'التروية وعرفة', title: 'حزمة يوم عرفة (تتضمن 4 مواد)', type: 'Multiple', platform: 'All',
+audience: 'عام', xPriority: 'عالية جداً', transPriority: 'عالية جداً', status: 'لم يبدأ', reviewStatus: 'يحتاج مراجعة\nفقهية',
+coverText: 'انظر قسم يوم عرفة المخصص',
+screenText: 'انظر قسم يوم عرفة المخصص',
+caption: 'عرفة يومٌ عظيم من أيام الله: يوم رجاء ومغفرة وانكسار بين يديه.',
+comment: 'صم إن استطعت، وأكثر من الدعاء.',
+story: 'اليوم عرفة… يوم الدعاء والرجاء.',
+xText: 'صباحًا: اليوم عرفة؛ للحاج وقوف وافتقار، ولغير الحاج صيام وذكر ودعاء.',
+visuals: 'أبيض + ذهبي هادئ، يد بالدعاء، سماء، مشهد عرفة من بعيد.'
+},
+{ id: 15, day: 15, phase: 'العيد وأيام التشريق', title: 'عيدكم مبارك / الهدي في الأضحية', type: 'Static + Reel',
+platform: 'IG/FB', audience: 'عام', xPriority: 'عالية', transPriority: 'متوسطة', status: 'لم يبدأ', reviewStatus: 'يحتاج\nمراجعة فقهية',
+coverText: 'عيدكم مبارك / تقبّل الله طاعتكم',
+screenText: 'الهدي في التعامل مع الأضحية',
+caption: 'عيدكم مبارك، وتقبل الله من الحجاج حجهم، ومن الذاكرين ذكرهم، ومن الصائمين صيامهم. الأضحية ليست عادة اجتماعية\nفقط، بل عبادة ومعنى: تعظيم لله، ورحمة بالخلق، وتوسعة على الأهل والمحتاجين.',
+comment: 'تقبل الله منا ومنكم صالح الأعمال.',
+story: 'عيدكم مبارك. تقبل الله طاعتكم.',
+xText: 'العيد فرح بطاعة الله، والأضحية معنى تقوى ورحمة قبل أن تكون عادة.',
+visuals: 'ذهبي دافئ + أبيض. تجنب صور الذبح المباشر.'
+},
+{ id: 16, day: 16, phase: 'العيد وأيام التشريق', title: 'الحج يختبر أخلاقنا', type: 'Reel', platform: 'IG/FB/Shorts',
+audience: 'عام', xPriority: 'عالية', transPriority: 'عالية', status: 'لم يبدأ', reviewStatus: 'مستلهم',
+coverText: 'الحج يختبر أخلاقنا',
+screenText: 'الزحام يكشف الأخلاق / التعب يكشف الأخلاق / الانتظار يكشف الأخلاق / خدمة الرفقة باب قرب / ليس الحج أن تصل\nوحدك بل أن تصل بقلب أرفق.',
+caption: 'في الحج لا تظهر العبادة في المناسك وحدها، بل في التعاملات أيضًا. الزحام، والتعب، والانتظار، واختلاف الطبائع،\nوضغط الرحلة… كلها تكشف حقيقة الأخلاق. فمن مقاصد الحج أن يتعلم الإنسان الصبر، والرحمة، وخدمة الرفقة.',
+comment: 'ما الخلق الذي تحتاج أن تحفظه في الزحام؟',
+story: 'الزحام يكشف الأخلاق… والحج يربيها.',
+xText: 'الحج يختبر أخلاقنا في الزحام والتعب والانتظار.',
+visuals: 'مساعدة، زحام منضبط، انتظار، توزيع ماء.'
+},
+{ id: 17, day: 17, phase: 'العيد وأيام التشريق', title: 'التسامح ليس شعارًا', type: 'Reel + X', platform: 'IG/FB/X',
+audience: 'عام', xPriority: 'عالية جداً', transPriority: 'عالية جداً', status: 'لم يبدأ', reviewStatus: 'قريب من الأصل',
+coverText: 'التسامح ليس شعارًا',
+screenText: 'في الحج نرى الاختلاف / لغات متعددة / بلدان متعددة / مذاهب متعددة / لكن النداء واحد / الوحدة لا تعني إلغاء\nالاختلاف بل تهذيب التعامل معه.',
+caption: 'في الحج يتعلم المسلم أن الاختلاف لا يلزم أن يتحول إلى خصومة، وأن التعدد لا ينبغي أن يمنع وحدة القلوب. وحدة\nالأمة لا تعني إلغاء الاختلاف، بل تهذيب التعامل معه: باحترام، ورحمة، وإنصاف، وترك للتعالي.',
+comment: 'ما أكثر ما نحتاجه اليوم: اتفاق كامل، أم أدب مع الاختلاف؟',
+story: 'الوحدة لا تعني إلغاء الاختلاف… بل تهذيب التعامل معه.',
+xText: 'ثريد: الاختلاف لا يلزم أن يتحول إلى خصومة. وحدة الأمة لا تعني إلغاء كل تنوع، بل أدبًا مع الاختلاف ورحمة\nوإنصافًا.',
+visuals: 'مشاهد تنوع واتحاد؛ تجنب صور الجدل والاستقطاب.'
+},
+{ id: 18, day: 18, phase: 'العيد وأيام التشريق', title: 'أول الإصلاح: نقد الذات', type: 'Reel + X', platform: 'IG/FB/X',
+audience: 'عام', xPriority: 'عالية جداً', transPriority: 'عالية', status: 'لم يبدأ', reviewStatus: 'قريب من الأصل',
+coverText: 'أول الإصلاح: نقد الذات',
+screenText: 'لا ننظر إلى أخطاء الآخرين فقط / بل نرجع إلى أنفسنا / ماذا غيّر الحج في أخلاقنا؟ / ماذا بقي من التلبية بعد\nالمناسك؟ / نقد الذات ليس جلدًا للنفس بل بداية إصلاح.',
+caption: 'من رسائل الحج أنه لا يدعونا إلى النظر إلى أخطاء الآخرين فقط، بل إلى الرجوع إلى أنفسنا. ماذا غيّر الحج في\nأخلاقنا؟ إحياء سنة نقد الذات لا يعني جلد النفس، بل صدق المراجعة وبداية الإصلاح.',
+comment: 'ما أول عادة تحتاج أن تصلحها بعد هذا الموسم؟',
+story: 'ابدأ الإصلاح من نفسك. نقد الذات ليس جلدًا للنفس… بل بداية صدق.',
+xText: 'ثريد: ماذا غيّر الحج فيّ؟ ماذا كشف الزحام من أخلاقي؟ نقد الذات بداية إصلاح.',
+visuals: 'تأمل، كتابة، طريق عودة، ألوان أهدأ.'
+},
+{ id: 19, day: 19, phase: 'المدينة وما بعد الحج', title: 'كيف لا تحن إلى المدينة؟', type: 'Reel + Static', platform:
+'IG/FB', audience: 'عام', xPriority: 'عالية', transPriority: 'عالية', status: 'لم يبدأ', reviewStatus: 'يحتاج مراجعة\nدقيقة ووقار',
+coverText: 'كيف لا تحنّ إلى المدينة؟',
+screenText: 'بعد الحج يتجدد شوق آخر / الشوق إلى مدينة رسول الله ﷺ / ليست محطة في الرحلة فقط / بل موطن محبة وسكينة / ومن\nلم يزر فليكثر من الصلاة والسلام عليه ﷺ.',
+caption: 'بعد الحج، يتجدد في القلب شوق آخر: الشوق إلى مدينة رسول الله ﷺ. فالمدينة ليست محطة في الرحلة فقط، بل موطن محبة\nوسكينة وصلة بسيدنا رسول الله ﷺ. ومن لم تتيسر له الزيارة، فليكثر من الصلاة والسلام عليه، فإن أبواب المحبة لا تغلقها\nالمسافات. **اللهم ارزقنا زيارة نبيك ﷺ بأدب ومحبة وقبول.**',
+comment: 'صلّوا على سيدنا محمد ﷺ.',
+story: 'من الحج إلى المدينة… شوق يتصل بالمحبة.',
+xText: 'المدينة موطن السكينة والمحبة. ومن لم يزر، فليكثر من الصلاة والسلام عليه ﷺ.',
+visuals: 'المسجد النبوي بوقار؛ أخضر هادئ + أبيض.'
+},
+{ id: 20, day: 20, phase: 'المدينة وما بعد الحج', title: 'العائد من الحج حامل رسالة', type: 'Reel', platform:
+'IG/FB/Shorts', audience: 'عام', xPriority: 'عالية', transPriority: 'متوسطة', status: 'لم يبدأ', reviewStatus: 'مستلهم',
+coverText: 'العائد من الحج… حامل رسالة',
+screenText: 'عودة الحاج ليست مناسبة اجتماعية فقط / من رجع من الحج رجع بمعنى / يظهر في خلقه ولسانه وتواضعه ورحمته / لا\nتجعل الحج بابًا للتباهي / اجعله بداية حياة أصدق.',
+caption: 'عودة الحاج ليست مناسبة اجتماعية فقط. من رجع من الحج رجع بمعنى ينبغي أن يظهر في خلقه، ولسانه، وتواضعه، ورحمته.\nفلا تجعل الرجوع من الحج بابًا للتباهي أو الاستعراض، بل اجعله بداية حياة أصدق.',
+comment: 'إذا عاد حاجّ من أهلك، فذكّره بحفظ أثر الحج.',
+story: 'استقبال الحاج ليس بالتهنئة فقط… بل بتذكيره بحفظ الأثر.',
+xText: 'العائد من الحج لا يعود بذكريات فقط، بل برسالة تظهر في خلقه وتواضعه ولسانه ورحمته.',
+visuals: 'عودة هادئة، حقائب، أهل يستقبلون، دون مبالغة اجتماعية.'
+},
+{ id: 21, day: 21, phase: 'المدينة وما بعد الحج', title: 'لا ترجع كما ذهبت', type: 'Reel + Carousel', platform:
+'IG/FB/Shorts', audience: 'الحاج', xPriority: 'عالية جداً', transPriority: 'عالية جداً', status: 'لم يبدأ',
+reviewStatus: 'مستلهم',
+coverText: 'لا ترجع كما ذهبت',
+screenText: '1) لا ترجع كما ذهبت. 2) ليظهر الحج في خلقك. 3) وفي لسانك. 4) وفي تواضعك. 5) وفي رحمتك بالناس. 6) وفي صدقك\nمع الله. 7) الحج المبرور أثرٌ يبقى بعد الرجوع.',
+caption: 'الحج لا ينتهي بانتهاء المناسك، ولا بالرجوع إلى البلد، ولا بصور الرحلة وذكرياتها. الحج الحقيقي يبدأ أثره بعد\nالرجوع: في لسان أهدأ، وقلب ألين، وتواضع أصدق، وصبر أوسع، ورحمة أكبر بالناس. **لا ترجع كما ذهبت. اجعل الحج بداية حياة\nأصدق مع الله وخلقه.**',
+comment: 'ما الأثر الذي تريد أن يبقى فيك بعد الحج؟',
+story: 'الحج لا ينتهي بالرجوع… بل يبدأ أثره الحقيقي بعد الرجوع.',
+xText: 'ثريد: أثر الحج يظهر بعد الرجوع: في لسان أهدأ، وقلب ألين، وتواضع أصدق، وصبر أوسع، ورحمة أكبر.',
+visuals: 'طريق عودة، ضوء صباح، شخص يمشي بهدوء. الشريحة الأخيرة تحمل اسم الحملة والشعار.'
+}
+];
+
+const arafahSpecialData = [
+{ id: '14-A', time: 'ليلة عرفة', title: 'ابدأ بالدعاء', type: 'Reel', coverText: 'ليلة عرفة… ابدأ بالدعاء', caption:
+'ليلة عرفة ليست وقت انتظار عابر، بل تهيئة ليوم عظيم. ابدأها بالدعاء، والاستغفار، وردّ المظالم...', screenText: 'ليلة\nعرفة ليست انتظارًا عابرًا / إنها تهيئة ليوم عظيم...' },
+{ id: '14-B', time: 'صباح عرفة', title: 'ما هو يوم عرفة؟', type: 'Carousel', coverText: 'ما هو يوم عرفة؟', caption:
+'عرفة يومٌ عظيم من أيام الله: يوم رجاء ومغفرة وانكسار بين يديه...', screenText: 'اليوم عرفة / يوم رجاء ومغفرة / للحاج\nوقوف وافتقار...' },
+{ id: '14-C', time: 'الظهر/العصر', title: 'خير الدعاء دعاء عرفة', type: 'Carousel', coverText: 'خير الدعاء دعاء عرفة',
+caption: 'في يوم عرفة، لا تنشغل بالبحث عن ألفاظ معقدة، فالدعاء قبل كل شيء صدق افتقار...', screenText: 'ابدأ بالثناء على\nالله / صلّ على النبي ﷺ / اسأل الله المغفرة والعافية...' },
+{ id: '14-D', time: 'قبل المغرب', title: 'وسّع قلبك بالدعاء', type: 'Reel', coverText: 'في عرفة… وسّع قلبك بالدعاء',
+caption: 'في يوم عرفة، لا تضيق بالدعاء. ادعُ لنفسك، ولأهلك، ولمن تحب، وخصّ من شئت بمزيد من الدعاء...', screenText: 'ادعُ\nلنفسك / ولأهلك / ولمن تحب / ولمن أوصاك...' },
+];
+
+const backupMaterialsData = [
+{ title: 'هل اختلاف المطالع يفرق الأمة؟', usage: 'X / Reel قصير', note: 'صياغة غير جدلية' },
+{ title: 'هل اختلاف المذاهب يمنع من وحدة الأمة؟', usage: 'X Thread', note: 'مناسب لمحور وحدة الأمة' },
+{ title: 'التباهي بالحج خطر', usage: 'Reel بعد الحج', note: 'مهم لليوم 20' },
+{ title: 'هل التصوير عند الحج يبطل ثوابه؟', usage: 'Reel/Story', note: 'نبرة تصحيحية لا هجومية' },
+{ title: 'هل الدعاء عند النظرة الأولى للكعبة مستجاب؟', usage: 'Story للحاج', note: 'يحتاج تدقيق النص' },
+{ title: 'موقف طريف مع الشيخ الشعراوي', usage: 'Reel خفيف', note: 'محور المدينة' },
+{ title: 'هل تعرف أفضل بقعة في الوجود؟', usage: 'Reel', note: 'محور المدينة' },
+{ title: 'الحج وعدالة قضايا الأمة', usage: 'X/Reel', note: 'بعد الحج' },
+{ title: 'نحن لم نحسن التعبير عن قضايانا', usage: 'X Thread', note: 'بعد الحج' },
+{ title: 'النصرة ثمرة', usage: 'X', note: 'بعد الحج' },
+{ title: 'لدينا مقومات النصرة، ولكن', usage: 'X Thread', note: 'بعد الحج' }
+];
+
+const clipLinksData = [
+{ day: 1, usage: 'ريل افتتاحي للشوق والحنين', priority: 'أساسي', title: 'إذا لم تشعر بحنينٍ فهناك مشكلة!', status: 'نُشر\nمن قبل', mainLink: 'https://www.youtube.com/watch?v=x-Q_uHB78nU', fbLink:
+'https://www.facebook.com/alhabibali/videos/1886055791762948', ytLink: 'https://www.youtube.com/watch?v=x-Q_uHB78nU',
+source: 'مقاطع مناسبة للحج...', row: 4, from: '13:51', to: '17:10', duration: '03:19', notes: 'حالة التنفيذ: تم' },
+{ day: 3, usage: 'مواساة من لم يُرزق الحج', priority: 'أساسي', title: '| الحبيب علي الجفري | نويت الحج ولم أستطع بسبب\nكورونا، هل أنفق المال أم أدخره للعام القادم|', status: 'نُشر من قبل', mainLink:
+'https://www.youtube.com/watch?v=WfE1D9ZyaPA', fbLink: '', ytLink: 'https://www.youtube.com/watch?v=WfE1D9ZyaPA',
+source: 'مقاطع عن الحج سبق نشرها', row: 20, from: '', to: '', duration: '', notes: '' },
+{ day: 3, usage: 'مساند لفكرة أبواب القرب', priority: 'أساسي', title: 'مقطع | الحبيب علي الجفري | تستطيع كل يوم أن تحج\nوتعتمر! |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=rZo_VJhVep0', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=rZo_VJhVep0', source: 'مقاطع عن الحج سبق نشرها', row: 21, from: '', to: '', duration:
+'', notes: '' },
+{ day: 6, usage: 'افتتاح العشر', priority: 'أساسي', title: 'مقطع | الحبيب علي الجفري | فضل العشر الأول من ذي الحجة |',
+status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=meLhIxTP62Y', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=meLhIxTP62Y', source: 'مقاطع عن الحج سبق نشرها', row: 16, from: '', to: '', duration:
+'', notes: '' },
+{ day: 7, usage: 'ريل لغير الحاج في العشر', priority: 'أساسي', title: 'مقطع | الحبيب علي الجفري | تستطيع كل يوم أن تحج\nوتعتمر! |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=rZo_VJhVep0', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=rZo_VJhVep0', source: 'مقاطع عن الحج سبق نشرها', row: 21, from: '', to: '', duration:
+'', notes: '' },
+{ day: 10, usage: 'تجديد التوبة والاستغفار', priority: 'أساسي', title: 'مقطع | الحبيب علي الجفري | لماذا نطلب المغفرة من\nالله؟ |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=NUcuAXJQxJM', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=NUcuAXJQxJM', source: 'مقاطع عن الحج سبق نشرها', row: 18, from: '', to: '', duration:
+'', notes: '' },
+{ day: 11, usage: 'محور الحج ورسالة الأمة', priority: 'أساسي', title: 'لماذا يجمعنا الحج وتفرقنا الحياة؟', status: 'غير\nمنشور كمقطع مستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink:
+'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=192s', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=192s', source: 'الحج رسالة المكان لتغيير واقع المسلمين', row: 6, from:
+'03:12', to: '04:19', duration: '01:07', notes: 'يُكتفى من المحذوف بـ(هي) واحدة' },
+{ day: 12, usage: 'التربية الذاتية قبل المناسك', priority: 'أساسي', title: 'الحج مدرسة لتربية الذات', status: 'غير منشور\nكمقطع مستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=2190s',
+fbLink: '', ytLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=2190s', source: 'الحج رسالة المكان لتغيير واقع\nالمسلمين', row: 20, from: '36:30', to: '36:56', duration: '00:26', notes: '' },
+{ day: 13, usage: 'يوم التروية', priority: 'أساسي', title: 'مقطع | الحبيب علي الجفري | لماذا سمى يوم التروية بهذا الاسم؟\n|', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=TVyki6jPg_E', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=TVyki6jPg_E', source: 'مقاطع عن الحج سبق نشرها', row: 9, from: '', to: '', duration:
+'', notes: '' },
+{ day: 14, usage: 'ليلة عرفة', priority: 'أساسي', title: 'مقطع | الحبيب علي الجفري | دعاء الحبيب في ليلة عرفة |',
+status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=yLmAKPSDjU4', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=yLmAKPSDjU4', source: 'مقاطع عن الحج سبق نشرها', row: 7, from: '', to: '', duration:
+'', notes: '' },
+{ day: 14, usage: 'صباح عرفة', priority: 'أساسي', title: 'مقطع | الحبيب علي الجفري | ما هو يوم عرفة وهل تغفر فيه الذنوب؟\n|', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=mh4h-mu35fc', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=mh4h-mu35fc', source: 'مقاطع عن الحج سبق نشرها', row: 11, from: '', to: '', duration:
+'', notes: '' },
+{ day: 14, usage: 'الظهر/العصر: دعاء عرفة', priority: 'أساسي', title: 'مقطع | الحبيب علي الجفري | خير الدعاء دعاء عرفة،\nماذا نقول؟ |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=K-axDLeMHAA', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=K-axDLeMHAA', source: 'مقاطع عن الحج سبق نشرها', row: 6, from: '', to: '', duration:
+'', notes: '' },
+{ day: 14, usage: 'قبل المغرب: تصفية القلب', priority: 'أساسي', title: 'مقطع | الحبيب علي الجفري | هل أدعو على من ظلمني\nفي يوم عرفة؟ |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=0DkkKIt0G4c', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=0DkkKIt0G4c', source: 'مقاطع عن الحج سبق نشرها', row: 13, from: '', to: '', duration:
+'', notes: '' },
+{ day: 14, usage: 'قبل المغرب: توسيع الدعاء', priority: 'أساسي', title: 'مقطع | الحبيب علي الجفري | هناك فارق بين تخصيص\nالقريب بمزيد من الدعاء وبين رفض الدعاء للآخرين |', status: 'نُشر من قبل', mainLink:
+'https://www.youtube.com/watch?v=DjPNDBFmrpg', fbLink: '', ytLink: 'https://www.youtube.com/watch?v=DjPNDBFmrpg',
+source: 'مقاطع عن الحج سبق نشرها', row: 14, from: '', to: '', duration: '', notes: '' },
+{ day: 14, usage: 'مساند/اختياري ليوم عرفة', priority: 'مساند', title: 'مقطع | الحبيب علي الجفري | عرفة أشد يومٍ على\nالشيطان، لماذا؟ |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=evW3phrEuhw', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=evW3phrEuhw', source: 'مقاطع عن الحج سبق نشرها', row: 4, from: '', to: '', duration:
+'', notes: '' },
+{ day: 14, usage: 'مساند/اختياري ليوم عرفة', priority: 'مساند', title: 'مقطع | الحبيب علي الجفري | سر اصطفاء عرفة زماناً\nومكاناً |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=rwBWnPBsKhk', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=rwBWnPBsKhk', source: 'مقاطع عن الحج سبق نشرها', row: 5, from: '', to: '', duration:
+'', notes: '' },
+{ day: 14, usage: 'مساند/ستوري أو ريل قصير', priority: 'مساند', title: 'مقطع | الحبيب علي الجفري | أفضل أوقات استجابة\nالدعاء في يوم عرفة؟ |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=lBUB1flCRoA', fbLink: '',
+ytLink: 'https://www.youtube.com/watch?v=lBUB1flCRoA', source: 'مقاطع عن الحج سبق نشرها', row: 8, from: '', to: '',
+duration: '', notes: '' },
+{ day: 14, usage: 'لغير الحاج في عرفة', priority: 'مساند', title: 'مقطع | الحبيب علي الجفري | كيف يحصل ثواب عرفة من لم\nيرزق الحج |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=YvxBE6ZuIqY', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=YvxBE6ZuIqY', source: 'مقاطع عن الحج سبق نشرها', row: 17, from: '', to: '', duration:
+'', notes: '' },
+{ day: 14, usage: 'لغير الحاج قبل/صباح عرفة', priority: 'مساند', title: 'مقطع | الحبيب علي الجفري | صيام عرفة يغفر كل\nذنب إلا هذا النوع من الذنوب |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=hKqL8VACLhA', fbLink:
+'', ytLink: 'https://www.youtube.com/watch?v=hKqL8VACLhA', source: 'مقاطع عن الحج سبق نشرها', row: 10, from: '', to: '',
+duration: '', notes: '' },
+{ day: 14, usage: 'مساند فقهي/تحريري', priority: 'مساند', title: 'مقطع | الحبيب علي الجفري | هل يكفر يوم عرفة الذنوب؟\n|', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=eRNFGBwo-Bc', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=eRNFGBwo-Bc', source: 'مقاطع عن الحج سبق نشرها', row: 12, from: '', to: '', duration:
+'', notes: '' },
+{ day: 15, usage: 'تهنئة العيد', priority: 'أساسي', title: 'عيدكم مبارك', status: 'نُشر من قبل', mainLink:
+'https://www.facebook.com/alhabibali/videos/829096122101178', fbLink:
+'https://www.facebook.com/alhabibali/videos/829096122101178', ytLink: '', source: 'مقاطع مناسبة للحج...', row: 13, from:
+'00:19', to: '00:54', duration: '00:35', notes: 'للنشر العام القادم بعد العيد مباشرة' },
+{ day: 15, usage: 'ريل الأضحية', priority: 'أساسي', title: 'مقطع | الحبيب علي الجفري | ما هو الهدي في التعامل مع\nالأضحية؟ |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=D9cKtgdolGs', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=D9cKtgdolGs', source: 'مقاطع عن الحج سبق نشرها', row: 3, from: '', to: '', duration:
+'', notes: '' },
+{ day: 16, usage: 'التعاملات البشرية في التشريق', priority: 'أساسي', title: 'رسائل الحج: التعاملات البشرية', status:
+'غير منشور كمقطع مستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink:
+'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=570s', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=570s', source: 'الحج رسالة المكان لتغيير واقع المسلمين', row: 10, from:
+'09:30', to: '10:33', duration: '01:03', notes: '' },
+{ day: 17, usage: 'وحدة الأمة والتسامح', priority: 'أساسي', title: 'رسائل الحج: التسامح ووحدة الأمة', status: 'غير منشور\nكمقطع مستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=698s',
+fbLink: '', ytLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=698s', source: 'الحج رسالة المكان لتغيير واقع\nالمسلمين', row: 12, from: '11:38', to: '12:40', duration: '01:02', notes: 'حصل اضطراب في الصوت عند 12:38' },
+{ day: 18, usage: 'الإصلاح بعد الحج', priority: 'أساسي', title: 'رسائل الحج: أول خطوات الإصلاح', status: 'غير منشور\nكمقطع مستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=643s',
+fbLink: '', ytLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=643s', source: 'الحج رسالة المكان لتغيير واقع\nالمسلمين', row: 11, from: '10:43', to: '11:38', duration: '00:55', notes: '' },
+{ day: 18, usage: 'نقد الذات', priority: 'أساسي', title: 'إحياء سنة نقد الذات', status: 'غير منشور كمقطع مستقل في\nالجدول/يحتاج إنتاج من المصدر الكامل', mainLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=1988s', fbLink: '',
+ytLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=1988s', source: 'الحج رسالة المكان لتغيير واقع المسلمين', row:
+16, from: '33:08', to: '34:12', duration: '01:04', notes: '' },
+{ day: 19, usage: 'محور المدينة بعد الحج', priority: 'أساسي', title: 'كيف لا تحنُّ إلى المدينة؟!', status: 'نُشر من\nقبل', mainLink: 'http://facebook.com/1489734504985453', fbLink: 'http://facebook.com/1489734504985453', ytLink: '',
+source: 'مقاطع مناسبة للحج...', row: 5, from: '15:02', to: '15:55', duration: '00:53', notes: 'حالة التنفيذ: ربيع\nالانوار' },
+{ day: 20, usage: 'عودة الحاج وحفظ الأثر', priority: 'أساسي', title: 'العائد من الحج في مقام النيابة عن الحضرة\nالمحمدية', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=H__8BQVjYXI', fbLink:
+'https://www.facebook.com/alhabibali/videos/6095595627219063', ytLink: 'https://www.youtube.com/watch?v=H__8BQVjYXI',
+source: 'مقاطع مناسبة للحج...', row: 14, from: '00:55', to: '05:10', duration: '04:15', notes: 'حالة التنفيذ: تم' },
+{ day: 20, usage: 'مساند لعدم التباهي بعد الحج', priority: 'مساند', title: 'مقطع | الحبيب علي الجفري | التباهي بالحج\nخطَر! |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=4VCQC0pc0es', fbLink: '', ytLink:
+'https://www.youtube.com/watch?v=4VCQC0pc0es', source: 'مقاطع عن الحج سبق نشرها', row: 22, from: '', to: '', duration:
+'', notes: '' },
+{ day: 21, usage: 'الأثر بعد الحج', priority: 'أساسي', title: 'أيها الحاج! احرص على الأمر هذا بعد حجِّك', status: 'لم\nيُنشر', mainLink: 'http://facebook.com/2223564728014298', fbLink: 'http://facebook.com/2223564728014298', ytLink: '',
+source: 'مقاطع مناسبة للحج...', row: 15, from: '05:11', to: '07:42', duration: '02:31', notes: 'حالة التنفيذ: تم\nالاستلام ولم يتم النشر' },
+{ day: 21, usage: 'ختام: لا ترجع كما ذهبت', priority: 'مساند', title: 'الحج مدرسة لتربية الذات', status: 'غير منشور\nكمقطع مستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=2190s',
+fbLink: '', ytLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=2190s', source: 'الحج رسالة المكان لتغيير واقع\nالمسلمين', row: 20, from: '36:30', to: '36:56', duration: '00:26', notes: '' }
+];
+
+const alternativeClipsData = [
+{ usage: 'مناسب للعشر ومعنى الميثاق', priority: 'بديل', title: 'مقطع | الحبيب علي الجفري | العهد الذي أخذه الله علينا\nجميعاً وخاطب أرواحنا به |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=eMqfNBWYZF0', source:
+'مقاطع عن الحج سبق نشرها', notes: '' },
+{ usage: 'مناسب للحاج قبل الوصول إلى الحرم', priority: 'بديل', title: 'مقطع | الحبيب علي الجفري | هل الدعاء عند النظرة\nالأولى إلى الكعبة مستجاب؟ |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=wQsLjvmHUPY', source:
+'مقاطع عن الحج سبق نشرها', notes: '' },
+{ usage: 'مناسب بعد الحج أو قبل الموسم لمن يفكر في التكرار', priority: 'بديل', title: 'مقطع | الحبيب علي الجفري | هل\nيستحب تكرار الحج؟ |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=a-TRSb63Czw', source: 'مقاطع عن\nالحج سبق نشرها', notes: '' },
+{ usage: 'مناسب قبل السفر/بعد الحج بنبرة تصحيحية', priority: 'بديل', title: 'مقطع | الحبيب علي الجفري | هل التصوير عند\nالحج يبطل ثوابه؟ |', status: 'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=43PxfDsuo08', source: 'مقاطع عن\nالحج سبق نشرها', notes: '' },
+{ usage: 'بديل قوي لليوم 3 أو 7؛ حالته في الشيت لم يُنشر', priority: 'بديل', title: 'كيف تتنازل عن أجر حج وعمرة كل\nيوم!', status: 'لم يُنشر', mainLink: 'http://facebook.com/672841298363490', source: 'مقاطع مناسبة للحج...', notes:
+'مناسب للنشر كل عام عند حلول موسم الحج' },
+{ usage: 'بديل لمحور المدينة بعد الحج', priority: 'بديل', title: 'نفسي أزور سيدنا النبي!', status: 'نُشر من قبل',
+mainLink: 'https://www.facebook.com/reel/', source: 'مقاطع مناسبة للحج...', notes: 'حالة التنفيذ: ريلز' },
+{ usage: 'بديل لمحور المدينة ويحتاج مراجعة تحريرية حساسة', priority: 'بديل', title: 'زيارة النبي صلى الله عليه وسلم من\nأركان المحبة', status: 'نُشر من قبل', mainLink: '', source: 'مقاطع مناسبة للحج...', notes: 'حالة التنفيذ: ربيع الانوار'
+},
+{ usage: 'بديل لمحور المدينة؛ طويل نسبيًا', priority: 'بديل', title: 'كيف لا أشد الرحال إلى زيارته ﷺ!', status: 'نُشر من\nقبل', mainLink: 'https://www.youtube.com/watch?v=1LRnLGfq46A&t=3s', source: 'مقاطع مناسبة للحج...', notes: '' },
+{ usage: 'مادة معرفية/وجدانية للمدينة', priority: 'بديل', title: 'لماذا شرف الله المسجد النبوي؟', status: 'نُشر من قبل',
+mainLink: 'https://www.youtube.com/watch?v=xN7CzAj-fNE&t=3s', source: 'مقاطع مناسبة للحج...', notes: '' },
+{ usage: 'مادة خفيفة لمحور المدينة', priority: 'بديل', title: 'موقف طريف مع الشيخ الشعراوي رحمه الله', status: 'نُشر من\nقبل', mainLink: '', source: 'مقاطع مناسبة للحج...', notes: 'حالة التنفيذ: ربيع الانوار' },
+{ usage: 'عنوان جاذب لمحور المدينة', priority: 'بديل', title: 'هل تعرف ما هي أفضل بقعة في الوجود على الإطلاق؟', status:
+'نُشر من قبل', mainLink: 'https://www.youtube.com/watch?v=zSNzsjEqwbA&t=9s', source: 'مقاطع مناسبة للحج...', notes: ''
+},
+{ usage: 'بديل/إضافة لمحور التعاون ووحدة الأمة', priority: 'بديل', title: 'كيف ينمي الحج التعاون بين المسلمين؟', status:
+'غير منشور كمقطع مستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink:
+'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=261s', source: 'الحج رسالة المكان لتغيير واقع المسلمين', notes: 'ذهب\nالصوت في جملة، لعلها (نحن بحاجة)' },
+{ usage: 'مناسب للمواد الفكرية بعد الحج', priority: 'بديل', title: 'مبادئ نبوية من خطبة الحج', status: 'غير منشور كمقطع\nمستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=497s', source:
+'الحج رسالة المكان لتغيير واقع المسلمين', notes: 'ذهب الصوت في جملة، حصل اضطراب' },
+{ usage: 'بديل مركز لمحور وحدة الأمة', priority: 'بديل', title: 'رسائل الحج: الأساس في وحدة الأمة', status: 'غير منشور\nكمقطع مستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=523s',
+source: 'الحج رسالة المكان لتغيير واقع المسلمين', notes: '' },
+{ usage: 'مناسب لمنصة X فقط غالبًا ويحتاج مراجعة', priority: 'بديل', title: 'هل اختلاف المطالع يفرق الأمة؟', status:
+'غير منشور كمقطع مستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink:
+'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=1316s', source: 'الحج رسالة المكان لتغيير واقع المسلمين', notes: 'يراجع\nمن السيد مشهور قبل النشر' },
+{ usage: 'مناسب لمنصة X أو ثريد حول أدب الاختلاف', priority: 'بديل', title: 'هل اختلاف المذاهب يمنع من وحدة الأمة؟',
+status: 'غير منشور كمقطع مستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink:
+'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=1530s', source: 'الحج رسالة المكان لتغيير واقع المسلمين', notes: '' },
+{ usage: 'بديل بعد الحج لمحور الإصلاح والنصرة', priority: 'بديل', title: 'لدينا مقومات النصرة، ولكن', status: 'غير منشور\nكمقطع مستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=1897s',
+source: 'الحج رسالة المكان لتغيير واقع المسلمين', notes: 'حذف كلمة (غب)؛ لأنها سبق لسان' },
+{ usage: 'منشور فكري قصير بعد الحج', priority: 'بديل', title: 'النصرة ثمرةٌ', status: 'غير منشور كمقطع مستقل في\nالجدول/يحتاج إنتاج من المصدر الكامل', mainLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=2052s', source: 'الحج\nرسالة المكان لتغيير واقع المسلمين', notes: 'حصل اضطراب في الصوت عند 34:32' },
+{ usage: 'مادة فكرية بعد الحج', priority: 'بديل', title: 'الحج وعدالة قضايا الأمة', status: 'غير منشور كمقطع مستقل في\nالجدول/يحتاج إنتاج من المصدر الكامل', mainLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=2105s', source: 'الحج\nرسالة المكان لتغيير واقع المسلمين', notes: '' },
+{ usage: 'مادة X ضمن نقد الذات والقضايا', priority: 'بديل', title: 'نحن لم نحسن التعبير عن قضايانا', status: 'غير منشور\nكمقطع مستقل في الجدول/يحتاج إنتاج من المصدر الكامل', mainLink: 'https://www.youtube.com/watch?v=9G8yHXuHhRk&t=2152s',
+source: 'الحج رسالة المكان لتغيير واقع المسلمين', notes: 'جزء من المقطع السابق' }
+];
+
+const guidelinesData = {
+colors: [
+{ name: 'عاجي / أبيض دافئ', hex: '#FDFBF7', usage: 'عام - الخلفيات' },
+{ name: 'أخضر عميق', hex: '#064E3B', usage: 'عام - نصوص رئيسية / المدينة' },
+{ name: 'ذهبي مطفأ', hex: '#B45309', usage: 'التفاصيل / عرفة' },
+{ name: 'رملي دافئ', hex: '#D4D4D8', usage: 'ما بعد الحج' },
+],
+fonts: [
+{ type: 'عناوين', names: 'Reem Kufi / Aref Ruqaa / Cairo Bold' },
+{ type: 'متون', names: 'Cairo / IBM Plex Sans / Noto Kufi / Tajawal' }
+],
+sizes: [
+{ format: 'Feed مربع', res: '1080×1080' },
+{ format: 'Feed عمودي', res: '1080×1350' },
+{ format: 'Story / Reels', res: '1080×1920' },
+{ format: 'X أفقي', res: '1600×900' }
+],
+rules: [
+'20–35 ثانية للريلز القصير، 45–60 ثانية للمتوسط.',
+'مواد عرفة قد تصل إلى 75 ثانية.',
+'جملة واحدة فقط على الشاشة في كل لحظة.',
+'هوامش الريلز الآمنة: أعلى 180px، أسفل 260px، يمين/يسار 90px.',
+'نهاية موحدة للريلز: "الحج: رحلة القلب ورسالة الأمة".',
+'لا تستخدم أكثر من خطين في التصميم الواحد.'
+],
+deliverables: [
+'ملف التصميم الأصلي: Figma / PSD / AI حسب نظام العمل.',
+'نسخة PNG/JPG للنشر.',
+'نسخة MP4 للريلز.',
+'صورة غلاف الريل.',
+'نسخة Story إن وجدت.',
+'نسخة نصية تحتوي نص الشاشة المستخدم.',
+'نسخة مترجمة للمواد المعتمدة للترجمة عند الحاجة.',
+'عدم إرسال ملفات خطوط غير مرخصة؛ يكفي ذكر أسماء الخطوط.'
+]
+};
+
+
+
+// --- HELPERS ---
+const campaignStatuses = ['لم يبدأ','قيد التحرير','قيد التصميم','قيد المونتاج','جاهز للمراجعة','معتمد','مجدول','منشور'];
+const editorialStatuses = ['لم يُراجع','قيد المراجعة','معتمد','يحتاج تعديل','يحتاج مطابقة','يحتاج مراجعة فقهية'];
+const productionStatuses = ['لم يبدأ','قيد التصميم','قيد المونتاج','جاهز للمراجعة','معتمد','مجدول','منشور'];
+
+function cls(...items) { return items.filter(Boolean).join(' '); }
+
+function priorityClass(v='') {
+  if(String(v).includes('جداً')) return 'bg-red-50 text-red-700 border-red-200';
+  if(String(v).includes('عالية')) return 'bg-amber-50 text-amber-700 border-amber-200';
+  if(String(v).includes('متوسطة')) return 'bg-blue-50 text-blue-700 border-blue-200';
+  return 'bg-stone-50 text-stone-600 border-stone-200';
+}
+
+function sourceClass(v='') {
+  if(String(v).includes('لم يُنشر')) return 'bg-purple-50 text-purple-700 border-purple-200';
+  if(String(v).includes('غير منشور') || String(v).includes('يحتاج إنتاج')) return 'bg-orange-50 text-orange-700 border-orange-200';
+  if(String(v).includes('نُشر')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+  return 'bg-stone-50 text-stone-600 border-stone-200';
+}
+
+function statusClass(v='') {
+  if(v === 'منشور') return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+  if(v === 'مجدول') return 'bg-teal-100 text-teal-800 border-teal-300';
+  if(v === 'معتمد') return 'bg-blue-100 text-blue-800 border-blue-300';
+  if(v.includes('مراجعة') || v.includes('تعديل') || v.includes('مطابقة')) return 'bg-amber-100 text-amber-800 border-amber-300';
+  if(v.includes('مونتاج') || v.includes('تصميم') || v.includes('تحرير')) return 'bg-indigo-100 text-indigo-800 border-indigo-300';
+  return 'bg-stone-100 text-stone-700 border-stone-300';
+}
+
+function asLines(t='') {
+  if(!t) return [];
+  return String(t).split(/\s*\/\s*|\n+/).map(s => s.trim()).filter(Boolean);
+}
+
+function downloadFile(filename, content, type='text/csv;charset=utf-8') {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function csvEscape(v) {
+  return '"' + String(v ?? '').replaceAll('"','""').replaceAll('\n',' ') + '"';
+}
+
+function toCSV(rows, fields) {
+  const header = fields.map(f => csvEscape(f.label)).join(',');
+  const body = rows.map(r => fields.map(f => csvEscape(typeof f.key === 'function' ? f.key(r) : r[f.key])).join(',')).join('\n');
+  return '\ufeff' + header + '\n' + body;
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(String(text || '')); }
+  catch(e) {
+    const ta = document.createElement('textarea'); ta.value = String(text || ''); document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+}
+
+function openLink(url) { if(url) window.open(url, '_blank', 'noopener,noreferrer'); }
+
+// --- CENTRAL STORAGE HELPERS ---
+async function dashboardApi(action, payload = {}) {
+  if(!DASHBOARD_CONFIG.apiUrl) return null;
+  const res = await fetch(DASHBOARD_CONFIG.apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ token: DASHBOARD_CONFIG.apiToken, action, payload })
+  });
+  const data = await res.json();
+  if(!data.ok) throw new Error(data.error || 'API Error');
+  return data;
+}
+
+function makeId(prefix='id') {
+  return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+}
+
+// --- DATA NORMALIZATION ---
+const clipsByDay = (clipLinksData || []).reduce((acc, c) => {
+  const d = Number(c.day);
+  if(!acc[d]) acc[d] = [];
+  acc[d].push(c);
+  return acc;
+}, {});
+
+function enrichDay(item, saved={}) {
+  const clips = clipsByDay[item.day] || [];
+  const primaryClip = clips.find(c => c.priority === 'أساسي') || clips[0] || null;
+  const local = saved[item.id] || {};
+  return {
+    ...item,
+    clips,
+    primaryClip,
+    sourceStatus: primaryClip?.status || 'لا يوجد رابط مصدر',
+    campaignStatus: local.campaignStatus || item.status || 'لم يبدأ',
+    editorialStatus: local.editorialStatus || item.reviewStatus || 'لم يُراجع',
+    productionStatus: local.productionStatus || 'لم يبدأ',
+    owner: local.owner || '',
+    publishDate: local.publishDate || '',
+    finalPostUrl: local.finalPostUrl || '',
+    imgReference: local.imgReference || '',
+    designFileUrl: local.designFileUrl || '',
+    approvedBy: local.approvedBy || '',
+    approvedAt: local.approvedAt || '',
+    approvalNote: local.approvalNote || '',
+    approvalLevel: local.approvalLevel || '',
+    notesCampaign: local.notesCampaign || '',
+    notesEditorial: local.notesEditorial || '',
+    notesProduction: local.notesProduction || ''
+  };
+}
+
+function makeDesignBrief(item) {
+  return `موجز تصميم بالذكاء الاصطناعي
+الحملة: الحج: رحلة القلب ورسالة الأمة
+اليوم: ${item.day}
+العنوان: ${item.title}
+نوع المادة: ${item.type}
+الجمهور: ${item.audience}
+المنصات: ${item.platform}
+نص الغلاف: ${item.coverText}
+نصوص الشاشة/الشرائح: ${item.screenText || 'لا يوجد'}
+الكابشن المرجعي: ${item.caption}
+النبرة: روحانية هادئة، مهنية، غير مزدحمة.
+الألوان: عاجي/أبيض دافئ، أخضر عميق، ذهبي مطفأ، رملي.
+التوجيه البصري: ${item.visuals}
+تجنب: الازدحام النصي، الصور القاسية، الألوان الصارخة، مزاحمة الشعار للنص.
+المقاس: ${item.type.includes('Reel') ? '1080×1920 للريلز والشورتز' : item.type.includes('Carousel') ? '1080×1350 أو 1080×1080 للكاروسيل' : '1080×1080 أو 1080×1350'}
+ضع الشعار أسفل التصميم دون مزاحمة النص.`;
+}
+
+function makeEditBrief(item) {
+  return `موجز مراجعة تحريرية
+اليوم: ${item.day} - ${item.title}
+الأصل/حالة النص: ${item.reviewStatus}
+حالة المصدر: ${item.sourceStatus}
+نص الغلاف: ${item.coverText}
+نصوص الشاشة/الشرائح: ${item.screenText}
+الكابشن: ${item.caption}
+أول تعليق: ${item.comment}
+الستوري: ${item.story}
+صيغة X: ${item.xText}
+المطلوب من مدير التحرير:
+- مطابقة العبارات المنسوبة حرفيًا للمصدر.
+- تمييز الاقتباس الحرفي من التحرير المستلهم.
+- مراجعة أي عبارة فقهية أو حساسة.
+- ضبط النبرة للحاج/غير الحاج.`;
+}
+
+function makeMotionBrief(item) {
+  const clip = item.primaryClip;
+  return `موجز مونتاج ريل/شورت
+اليوم: ${item.day}
+العنوان: ${item.title}
+الرابط الأساسي: ${clip?.mainLink || 'لا يوجد'}
+حالة المصدر: ${clip?.status || 'لا يوجد'}
+التوقيت من/إلى: ${clip?.from || '-'} إلى ${clip?.to || '-'}
+المدة: ${clip?.duration || 'تحدد عند المونتاج'}
+نص الغلاف: ${item.coverText}
+نصوص الشاشة: ${item.screenText}
+التوجيه البصري: ${item.visuals}
+ملاحظات المصدر: ${clip?.notes || '-'}
+تعليمات: استخدم صوت المقطع الأصلي إن توفر، وأبرز الجمل المحورية فقط، مع نهاية موحدة باسم الحملة.`;
+}
+
+// --- UI COMPONENTS ---
+function Badge({children, className=''}) {
+  return <span className={cls('inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium', className)}>{children}</span>;
+}
+
+function CopyButton({text, label='نسخ'}) {
+  const [ok,setOk] = useState(false);
+  return <button onClick={async()=>{ await copyText(text); setOk(true); setTimeout(()=>setOk(false), 1200); }}
+    className="rounded-lg bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 text-xs text-stone-700 border border-stone-200">
+    {ok ? 'تم النسخ' : label}
+  </button>
+}
+
+function SectionTitle({icon, title, subtitle}) {
+  return <div className="mb-5">
+    <h2 className="text-2xl font-bold text-stone-900 flex items-center gap-2"><span>{icon}</span>{title}</h2>
+    {subtitle && <p className="text-sm text-stone-500 mt-1">{subtitle}</p>}
+  </div>
+}
+
+function TextBlock({title, text}) {
+  return <div className="rounded-xl border border-stone-200 bg-white p-4">
+    <div className="flex items-center justify-between gap-2 mb-2">
+      <h4 className="font-bold text-stone-700">{title}</h4>
+      <CopyButton text={text} />
+    </div>
+    <p className="text-sm leading-7 text-stone-700 whitespace-pre-line">{text || '—'}</p>
+  </div>
+}
+
+function StatusSelect({value, options, onChange}) {
+  return <select value={value} onChange={e=>onChange(e.target.value)} className="rounded-lg border border-stone-200 bg-white px-2 py-1 text-xs">
+    {options.map(o => <option key={o} value={o}>{o}</option>)}
+  </select>
+}
+
+function ClipCard({clip, compact=false}) {
+  return <div className={cls('rounded-xl border bg-white p-4', compact ? 'text-xs' : '')}>
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <h4 className="font-bold text-stone-800 leading-6">{clip.title}</h4>
+        <div className="flex flex-wrap gap-2 mt-2">
+          <Badge className={sourceClass(clip.status)}>{clip.status}</Badge>
+          <Badge className="bg-stone-50 text-stone-600 border-stone-200">اليوم {clip.day}</Badge>
+          <Badge className={priorityClass(clip.priority)}>{clip.priority}</Badge>
+          {clip.duration && <Badge className="bg-blue-50 text-blue-700 border-blue-200">{clip.duration}</Badge>}
+        </div>
+      </div>
+      <div className="flex gap-1 shrink-0">
+        {clip.mainLink && <button onClick={()=>openLink(clip.mainLink)} className="rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 text-xs">فتح</button>}
+        <CopyButton text={clip.mainLink || ''} label="نسخ الرابط" />
+      </div>
+    </div>
+    {!compact && <div className="mt-3 grid md:grid-cols-2 gap-2 text-xs text-stone-600">
+      <p><b>الاستخدام:</b> {clip.usage}</p>
+      <p><b>المصدر:</b> {clip.source} — صف {clip.row || '—'}</p>
+      <p><b>من/إلى:</b> {clip.from || '—'} / {clip.to || '—'}</p>
+      <p><b>ملاحظات:</b> {clip.notes || '—'}</p>
+    </div>}
+  </div>
+}
+
+function DayCard({item, onOpen, updateField}) {
+  return <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm hover:shadow-md transition hover-lift">
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <div className="flex flex-wrap gap-2 mb-2">
+          <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">اليوم {item.day}</Badge>
+          <Badge className="bg-stone-50 text-stone-600 border-stone-200">{item.phase}</Badge>
+          <Badge className="bg-blue-50 text-blue-700 border-blue-200">{item.type}</Badge>
+        </div>
+        <h3 className="font-bold text-lg text-stone-900">{item.title}</h3>
+        <p className="text-sm text-stone-500 mt-1">الجمهور: {item.audience} | المنصات: {item.platform}</p>
+      </div>
+      <button onClick={()=>onOpen(item)} className="rounded-xl bg-emerald-700 text-white px-4 py-2 text-sm hover:bg-emerald-800">تفاصيل</button>
+    </div>
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-4">
+      <div className="text-xs"><p className="text-stone-500 mb-1">حالة المصدر</p><Badge className={sourceClass(item.sourceStatus)}>{item.sourceStatus}</Badge></div>
+      <div className="text-xs"><p className="text-stone-500 mb-1">الحملة</p><StatusSelect value={item.campaignStatus} options={campaignStatuses} onChange={v=>updateField(item.id,'campaignStatus',v)} /></div>
+      <div className="text-xs"><p className="text-stone-500 mb-1">التحرير</p><StatusSelect value={item.editorialStatus} options={editorialStatuses} onChange={v=>updateField(item.id,'editorialStatus',v)} /></div>
+      <div className="text-xs"><p className="text-stone-500 mb-1">الإنتاج</p><StatusSelect value={item.productionStatus} options={productionStatuses} onChange={v=>updateField(item.id,'productionStatus',v)} /></div>
+    </div>
+    {item.clips?.length > 0 && <div className="mt-3 rounded-xl bg-stone-50 p-3 border border-stone-100">
+      <p className="text-xs font-bold text-stone-600 mb-2">روابط مرتبطة: {item.clips.length}</p>
+      <div className="flex flex-wrap gap-2">{item.clips.slice(0,3).map(c => <button key={c.title+c.mainLink} onClick={()=>openLink(c.mainLink)} className="text-xs rounded-lg bg-white border border-stone-200 px-2 py-1 hover:bg-stone-100">{c.priority}: {c.title.slice(0,45)}...</button>)}</div>
+    </div>}
+  </div>
+}
+
+function DetailModal({item, onClose, updateField, notes=[], addNote, closeNote, approveItem}) {
+  const [newNoteText, setNewNoteText] = useState('');
+  const [newNoteType, setNewNoteType] = useState('تحرير');
+  if(!item) return null;
+  const openNotes = notes.filter(n => n.material_id === item.id && n.status !== 'مغلقة');
+  const itemNotes = notes.filter(n => n.material_id === item.id).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  const canFinalApprove = openNotes.length === 0;
+  return <div className="fixed inset-0 z-50 bg-black/40 p-4 overflow-y-auto">
+    <div className="max-w-6xl mx-auto bg-stone-50 rounded-3xl shadow-2xl overflow-hidden">
+      <div className="sticky top-0 z-10 bg-white border-b border-stone-200 p-4 flex items-center justify-between">
+        <div>
+          <h3 className="text-xl font-bold text-stone-900">اليوم {item.day} — {item.title}</h3>
+          <p className="text-sm text-stone-500">{item.phase} | {item.type} | {item.audience}</p>
+        </div>
+        <button onClick={onClose} className="rounded-xl bg-stone-200 hover:bg-stone-300 px-4 py-2">إغلاق</button>
+      </div>
+      <div className="p-5 space-y-5">
+        <div className="grid md:grid-cols-4 gap-3">
+          <div className="rounded-xl bg-white border p-3"><p className="text-xs text-stone-500 mb-1">حالة المصدر</p><Badge className={sourceClass(item.sourceStatus)}>{item.sourceStatus}</Badge></div>
+          <div className="rounded-xl bg-white border p-3"><p className="text-xs text-stone-500 mb-1">حالة الحملة</p><StatusSelect value={item.campaignStatus} options={campaignStatuses} onChange={v=>updateField(item.id,'campaignStatus',v)} /></div>
+          <div className="rounded-xl bg-white border p-3"><p className="text-xs text-stone-500 mb-1">حالة التحرير</p><StatusSelect value={item.editorialStatus} options={editorialStatuses} onChange={v=>updateField(item.id,'editorialStatus',v)} /></div>
+          <div className="rounded-xl bg-white border p-3"><p className="text-xs text-stone-500 mb-1">حالة الإنتاج</p><StatusSelect value={item.productionStatus} options={productionStatuses} onChange={v=>updateField(item.id,'productionStatus',v)} /></div>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <CopyButton label="نسخ Brief للمصمم" text={makeDesignBrief(item)} />
+          <CopyButton label="نسخ Brief للمونتير" text={makeMotionBrief(item)} />
+          <CopyButton label="نسخ Brief للتحرير" text={makeEditBrief(item)} />
+          <CopyButton label="نسخ كل نصوص النشر" text={`الغلاف:\n${item.coverText}\n\nالشاشة/الشرائح:\n${item.screenText}\n\nالكابشن:\n${item.caption}\n\nأول تعليق:\n${item.comment}\n\nستوري:\n${item.story}\n\nX:\n${item.xText}`} />
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-4">
+          <TextBlock title="نص الغلاف / التصميم" text={item.coverText} />
+          <TextBlock title="نصوص الشاشة / الشرائح" text={item.screenText} />
+          <TextBlock title="الكابشن النهائي" text={item.caption} />
+          <div className="space-y-4">
+            <TextBlock title="أول تعليق" text={item.comment} />
+            <TextBlock title="نص الستوري" text={item.story} />
+            <TextBlock title="صيغة X" text={item.xText} />
+          </div>
+        </div>
+
+        <TextBlock title="تعليمات التصميم والإنتاج" text={item.visuals} />
+
+        <div>
+          <h4 className="font-bold text-stone-800 mb-3">المقاطع والروابط المرتبطة باليوم</h4>
+          <div className="grid md:grid-cols-2 gap-3">
+            {item.clips?.length ? item.clips.map((c,i)=><ClipCard key={i} clip={c} />) : <p className="text-sm text-stone-500">لا توجد روابط مرتبطة بهذا اليوم.</p>}
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-3">
+          {[
+            ['notesCampaign','ملاحظات مدير الحملة'],
+            ['notesEditorial','ملاحظات مدير التحرير'],
+            ['notesProduction','ملاحظات المصمم/المونتير']
+          ].map(([key,label]) => <div key={key} className="rounded-xl bg-white border p-3">
+            <label className="text-sm font-bold text-stone-700">{label}</label>
+            <textarea value={item[key]} onChange={e=>updateField(item.id,key,e.target.value)} className="mt-2 w-full min-h-[110px] rounded-lg border border-stone-200 p-2 text-sm" placeholder="أضف ملاحظة تحفظ تلقائيًا..."></textarea>
+          </div>)}
+        </div>
+
+        <div className="rounded-2xl bg-white border border-emerald-100 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <h4 className="font-bold text-emerald-900">سجل الملاحظات المنظم</h4>
+              <p className="text-xs text-stone-500 mt-1">الملاحظات هنا تحفظ كسجل مستقل باسم صاحبها وتاريخها وحالتها. عند تفعيل Google Apps Script تصبح مركزية للفريق.</p>
+            </div>
+            <Badge className={openNotes.length ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}>{openNotes.length} ملاحظة مفتوحة</Badge>
+          </div>
+          <div className="grid md:grid-cols-5 gap-2 mb-4">
+            <select value={newNoteType} onChange={e=>setNewNoteType(e.target.value)} className="rounded-xl border border-stone-200 bg-white p-2 text-sm">
+              {['حملة','تحرير','فقهية','تصميم','مونتاج','نشر','ترجمة'].map(x=><option key={x}>{x}</option>)}
+            </select>
+            <textarea value={newNoteText} onChange={e=>setNewNoteText(e.target.value)} className="md:col-span-3 rounded-xl border border-stone-200 p-2 text-sm min-h-[44px]" placeholder="أضف ملاحظة جديدة مرتبطة بهذه المادة..."></textarea>
+            <button onClick={()=>{ if(newNoteText.trim()){ addNote(item, newNoteType, newNoteText); setNewNoteText(''); } }} className="rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 text-sm">إضافة ملاحظة</button>
+          </div>
+          <div className="space-y-2 max-h-72 overflow-y-auto scrollbar-thin">
+            {itemNotes.length ? itemNotes.map(n => <div key={n.note_id} className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    <Badge className={n.status === 'مغلقة' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}>{n.status}</Badge>
+                    <Badge className="bg-white text-stone-700 border-stone-200">{n.note_type}</Badge>
+                    <span className="text-xs text-stone-500">{n.created_by} — {n.created_at}</span>
+                  </div>
+                  <p className="text-sm leading-7 text-stone-800 whitespace-pre-line">{n.note_text}</p>
+                  {n.resolved_by && <p className="text-xs text-emerald-700 mt-2">أغلقت بواسطة {n.resolved_by} — {n.resolved_at}</p>}
+                </div>
+                {n.status !== 'مغلقة' && <button onClick={()=>closeNote(n)} className="rounded-lg bg-white border border-emerald-200 text-emerald-700 px-3 py-1 text-xs hover:bg-emerald-50">إغلاق</button>}
+              </div>
+            </div>) : <p className="text-sm text-stone-500 rounded-xl bg-stone-50 border p-3">لا توجد ملاحظات منظمة لهذه المادة بعد.</p>}
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-white border p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <h4 className="font-bold text-stone-900">الاعتماد النهائي</h4>
+              <p className="text-xs text-stone-500 mt-1">لا يُفضّل اعتماد المادة نهائيًا قبل إغلاق كل الملاحظات المفتوحة.</p>
+            </div>
+            {item.approvedBy ? <Badge className="bg-blue-50 text-blue-700 border-blue-200">معتمد بواسطة {item.approvedBy}</Badge> : <Badge className="bg-stone-50 text-stone-600 border-stone-200">غير معتمد نهائيًا</Badge>}
+          </div>
+          <div className="grid md:grid-cols-4 gap-3">
+            <div className="rounded-xl bg-stone-50 border p-3"><p className="text-xs text-stone-500">المعتمد</p><p className="font-bold">{item.approvedBy || '—'}</p></div>
+            <div className="rounded-xl bg-stone-50 border p-3"><p className="text-xs text-stone-500">تاريخ الاعتماد</p><p className="font-bold">{item.approvedAt || '—'}</p></div>
+            <div className="rounded-xl bg-stone-50 border p-3"><p className="text-xs text-stone-500">مستوى الاعتماد</p><p className="font-bold">{item.approvalLevel || '—'}</p></div>
+            <button disabled={!canFinalApprove} onClick={()=>approveItem(item)} className={cls('rounded-xl px-4 py-2 text-sm font-bold', canFinalApprove ? 'bg-blue-700 hover:bg-blue-800 text-white' : 'bg-stone-200 text-stone-500 cursor-not-allowed')}>{canFinalApprove ? 'اعتماد نهائي' : 'أغلق الملاحظات أولًا'}</button>
+          </div>
+          {item.approvalNote && <p className="text-sm text-stone-700 mt-3 rounded-xl bg-blue-50 border border-blue-100 p-3 whitespace-pre-line">{item.approvalNote}</p>}
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-xl bg-white border p-3"><label className="text-sm font-bold">المسؤول</label><input value={item.owner} onChange={e=>updateField(item.id,'owner',e.target.value)} className="mt-2 w-full rounded-lg border p-2 text-sm" /></div>
+          <div className="rounded-xl bg-white border p-3"><label className="text-sm font-bold">تاريخ/وقت النشر</label><input value={item.publishDate} onChange={e=>updateField(item.id,'publishDate',e.target.value)} className="mt-2 w-full rounded-lg border p-2 text-sm" placeholder="مثال: 9 ذو الحجة - العصر" /></div>
+          <div className="rounded-xl bg-white border p-3"><label className="text-sm font-bold">رابط المنشور النهائي</label><input value={item.finalPostUrl} onChange={e=>updateField(item.id,'finalPostUrl',e.target.value)} className="mt-2 w-full rounded-lg border p-2 text-sm" placeholder="بعد النشر" /></div>
+          <div className="rounded-xl bg-white border p-3"><label className="text-sm font-bold">رابط ملف التصميم</label><input value={item.designFileUrl} onChange={e=>updateField(item.id,'designFileUrl',e.target.value)} className="mt-2 w-full rounded-lg border p-2 text-sm" placeholder="Figma/Drive/Canva..." /></div>
+        </div>
+
+        <div className="rounded-xl bg-white border p-3">
+          <label className="text-sm font-bold">رابط صورة/مرجع بصري للمادة</label>
+          <input value={item.imgReference} onChange={e=>updateField(item.id,'imgReference',e.target.value)} className="mt-2 w-full rounded-lg border p-2 text-sm" placeholder="ضع رابط صورة مرجعية أو غلاف أولي. يمكن فتحه من الفريق." />
+          {item.imgReference && <div className="mt-3 flex flex-wrap gap-2 items-center">
+            <button onClick={()=>openLink(item.imgReference)} className="rounded-lg bg-emerald-700 text-white px-3 py-1.5 text-xs">فتح الصورة/المرجع</button>
+            <CopyButton text={item.imgReference} label="نسخ رابط الصورة" />
+            {/^https?:\/\/.*\.(png|jpg|jpeg|webp|gif)(\?.*)?$/i.test(item.imgReference) && <img src={item.imgReference} className="max-h-40 rounded-xl border mt-2" />}
+          </div>}
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+
+function ActivityLog({items=[]}) {
+  if(!items.length) return <div className="rounded-2xl bg-white border p-5 text-stone-500">لا يوجد نشاط مسجل بعد.</div>;
+  return <div className="space-y-2">
+    {items.slice().reverse().map((a,idx)=><div key={idx} className="rounded-xl bg-white border p-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <p className="font-bold text-sm text-stone-800">اليوم {a.day || '—'} — {a.title || 'مادة غير محددة'}</p>
+        <p className="text-xs text-stone-500">{a.field} ← {a.value}</p>
+      </div>
+      <div className="text-left">
+        <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">{a.user || 'غير محدد'}</Badge>
+        <p className="text-[11px] text-stone-400 mt-1">{a.time}</p>
+      </div>
+    </div>)}
+  </div>
+}
+
+
+// --- MAIN APP ---
+function App() {
+  const [authenticated, setAuthenticated] = useState(() => localStorage.getItem('hajjDashboardAuth') === 'ok');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [currentUser, setCurrentUser] = useState(() => localStorage.getItem('hajjDashboardCurrentUser') || teamMembers[0]);
+  const [activityLog, setActivityLog] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('hajjDashboardActivityLog') || '[]'); } catch(e) { return []; }
+  });
+  const [notes, setNotes] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('hajjDashboardStructuredNotes') || '[]'); } catch(e) { return []; }
+  });
+  const [syncStatus, setSyncStatus] = useState(DASHBOARD_CONFIG.apiUrl ? 'جاري الاتصال بالمصدر المركزي...' : 'وضع محلي: لم يتم تفعيل رابط الحفظ المركزي');
+  const [active, setActive] = useState('dashboard');
+  const [selected, setSelected] = useState(null);
+  const [filters, setFilters] = useState({ q:'', phase:'الكل', type:'الكل', status:'الكل', review:'الكل' });
+  const [clipSearch, setClipSearch] = useState('');
+  const [clipStatusFilter, setClipStatusFilter] = useState('الكل');
+  const [saved, setSaved] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('hajjCampaignV2State') || '{}'); } catch(e) { return {}; }
+  });
+  const [todayDay, setTodayDay] = useState(1);
+  useEffect(() => localStorage.setItem('hajjCampaignV2State', JSON.stringify(saved)), [saved]);
+  useEffect(() => localStorage.setItem('hajjDashboardCurrentUser', currentUser), [currentUser]);
+  useEffect(() => localStorage.setItem('hajjDashboardActivityLog', JSON.stringify(activityLog.slice(-250))), [activityLog]);
+  useEffect(() => localStorage.setItem('hajjDashboardStructuredNotes', JSON.stringify(notes.slice(-1000))), [notes]);
+  useEffect(() => {
+    if(!authenticated || !DASHBOARD_CONFIG.apiUrl) return;
+    dashboardApi('getState').then(data => {
+      if(data.payload?.saved) setSaved(data.payload.saved);
+      if(data.payload?.activityLog) setActivityLog(data.payload.activityLog);
+      if(data.payload?.notes) setNotes(data.payload.notes);
+      setSyncStatus('متصل بالمصدر المركزي');
+    }).catch(err => setSyncStatus('تعذر الاتصال المركزي؛ تعمل اللوحة محليًا: ' + err.message));
+  }, [authenticated]);
+
+  const days = useMemo(() => campaignData.map(d => enrichDay(d, saved)), [saved]);
+  const selectedFull = selected ? days.find(d => d.id === selected.id) : null;
+
+  const phases = ['الكل', ...Array.from(new Set(campaignData.map(d=>d.phase)))];
+  const types = ['الكل', ...Array.from(new Set(campaignData.map(d=>d.type)))];
+
+  const filtered = days.filter(d => {
+    const q = filters.q.trim();
+    if(q && ![d.title,d.phase,d.type,d.audience,d.coverText,d.caption].join(' ').includes(q)) return false;
+    if(filters.phase !== 'الكل' && d.phase !== filters.phase) return false;
+    if(filters.type !== 'الكل' && d.type !== filters.type) return false;
+    if(filters.status !== 'الكل' && d.campaignStatus !== filters.status) return false;
+    if(filters.review !== 'الكل' && !d.editorialStatus.includes(filters.review)) return false;
+    return true;
+  });
+
+  const updateField = async (id, key, value) => {
+    const item = days.find(d => d.id === id) || {};
+    const oldValue = saved?.[id]?.[key] ?? item?.[key] ?? '';
+    setSaved(prev => ({...prev, [id]: {...(prev[id]||{}), [key]: value} }));
+    const trackedFields = ['campaignStatus','editorialStatus','productionStatus','owner','publishDate','finalPostUrl','designFileUrl','imgReference','approvedBy','approvedAt','approvalNote','approvalLevel','notesCampaign','notesEditorial','notesProduction'];
+    if(trackedFields.includes(key)) {
+      const logItem = {
+        id, day: item.day, title: item.title, field: key, oldValue: String(oldValue || '').slice(0,90), value: String(value || '').slice(0,90),
+        user: currentUser, time: new Date().toLocaleString('ar-EG')
+      };
+      setActivityLog(prev => [...prev.slice(-249), logItem]);
+      try { await dashboardApi('updateField', { id, key, value, oldValue, user: currentUser, logItem }); setSyncStatus('تم الحفظ المركزي'); }
+      catch(err) { if(DASHBOARD_CONFIG.apiUrl) setSyncStatus('تعذر الحفظ المركزي؛ حُفظ محليًا: ' + err.message); }
+    }
+  };
+
+  const addNote = async (item, noteType, noteText) => {
+    const note = {
+      note_id: makeId('note'),
+      material_id: item.id,
+      day: item.day,
+      title: item.title,
+      note_type: noteType,
+      note_text: noteText.trim(),
+      created_by: currentUser,
+      created_at: new Date().toLocaleString('ar-EG'),
+      status: 'مفتوحة',
+      resolved_by: '',
+      resolved_at: ''
+    };
+    setNotes(prev => [...prev, note]);
+    setActivityLog(prev => [...prev.slice(-249), { id:item.id, day:item.day, title:item.title, field:'note', value: noteText.slice(0,90), user: currentUser, time: note.created_at }]);
+    try { await dashboardApi('addNote', note); setSyncStatus('تم حفظ الملاحظة مركزيًا'); }
+    catch(err) { if(DASHBOARD_CONFIG.apiUrl) setSyncStatus('تعذر حفظ الملاحظة مركزيًا؛ حُفظت محليًا: ' + err.message); }
+  };
+
+  const closeNote = async (note) => {
+    const updated = {...note, status:'مغلقة', resolved_by: currentUser, resolved_at: new Date().toLocaleString('ar-EG')};
+    setNotes(prev => prev.map(n => n.note_id === note.note_id ? updated : n));
+    try { await dashboardApi('closeNote', updated); setSyncStatus('تم إغلاق الملاحظة مركزيًا'); }
+    catch(err) { if(DASHBOARD_CONFIG.apiUrl) setSyncStatus('تعذر إغلاق الملاحظة مركزيًا؛ أغلقت محليًا: ' + err.message); }
+  };
+
+  const approveItem = async (item) => {
+    const openCount = notes.filter(n => n.material_id === item.id && n.status !== 'مغلقة').length;
+    if(openCount > 0) return alert('لا يمكن الاعتماد النهائي قبل إغلاق الملاحظات المفتوحة.');
+    const stamp = new Date().toLocaleString('ar-EG');
+    await updateField(item.id, 'approvedBy', currentUser);
+    await updateField(item.id, 'approvedAt', stamp);
+    await updateField(item.id, 'approvalLevel', 'نهائي');
+    await updateField(item.id, 'approvalNote', 'تم الاعتماد النهائي بعد إغلاق الملاحظات المفتوحة.');
+    await updateField(item.id, 'campaignStatus', 'معتمد');
+  };
+
+  const exportCampaign = () => {
+    const rows = days.map(d => ({...d, clipsCount: d.clips.length}));
+    downloadFile('hajj_campaign_status.csv', toCSV(rows, [
+      {label:'اليوم', key:'day'},{label:'العنوان', key:'title'},{label:'المرحلة', key:'phase'},{label:'النوع', key:'type'},{label:'المنصة', key:'platform'},
+      {label:'حالة المصدر', key:'sourceStatus'},{label:'حالة الحملة', key:'campaignStatus'},{label:'حالة التحرير', key:'editorialStatus'},{label:'حالة الإنتاج', key:'productionStatus'},{label:'عدد الروابط', key:'clipsCount'}
+    ]));
+  };
+  const exportClips = () => downloadFile('hajj_campaign_clips.csv', toCSV(clipLinksData, [
+    {label:'اليوم', key:'day'},{label:'الاستخدام', key:'usage'},{label:'الأولوية', key:'priority'},{label:'العنوان', key:'title'},{label:'الحالة', key:'status'},{label:'الرابط', key:'mainLink'},{label:'من', key:'from'},{label:'إلى', key:'to'},{label:'ملاحظات', key:'notes'}
+  ]));
+  const exportJSON = () => downloadFile('hajj_campaign_state.json', JSON.stringify({ saved, activityLog, notes, currentUser, exportedAt: new Date().toISOString() }, null, 2), 'application/json;charset=utf-8');
+
+  const stats = {
+    total: days.length,
+    done: days.filter(d=>d.campaignStatus==='منشور').length,
+    approved: days.filter(d=>d.campaignStatus==='معتمد' || d.campaignStatus==='مجدول' || d.campaignStatus==='منشور').length,
+    needsReview: days.filter(d=>String(d.editorialStatus).includes('يحتاج') || String(d.reviewStatus).includes('يحتاج')).length,
+    clips: clipLinksData.length,
+    sourceNeeds: clipLinksData.filter(c=>c.status.includes('يحتاج إنتاج') || c.status.includes('غير منشور')).length
+  };
+
+  const nav = [
+    ['dashboard','لوحة التحكم','▣'], ['instructions','دليل الاستخدام','؟'], ['roadmap','المخطط الرئيسي','🗺'], ['today','تشغيل اليوم','◎'], ['timeline','الخطة الزمنية','☷'], ['editorial','مراجعة التحرير','✎'],
+    ['production','إنتاج Kanban','▤'], ['clips','مكتبة المقاطع','🔗'], ['arafah','غرفة عرفة','☀'], ['x','منصة X','𝕏'],
+    ['translation','الترجمة','🌐'], ['guidelines','إرشادات فنية','🎨'], ['activity','سجل النشاط','🕘'], ['checklists','قوائم التحقق','☑']
+  ];
+
+
+  function renderInstructions() {
+    const roleCards = [
+      ['مدير الحملة','ابدأ من Dashboard ثم Today Board يوميًا. راقب حالات الحملة، الروابط، المواد الحرجة، وجدولة يوم عرفة. استخدم التصدير CSV/JSON لحفظ نسخة تشغيلية.'],
+      ['مدير التحرير','استخدم Editorial Review لمراجعة النصوص، ثم افتح تفاصيل كل يوم لمطابقة المصدر، تعديل الملاحظات، واعتماد المواد الحساسة: عرفة، الأضحية، المدينة.'],
+      ['المصمم/المونتير','استخدم Production Kanban وBrief للمصمم/المونتير داخل كل بطاقة. أضف رابط التصميم أو الصورة المرجعية في تفاصيل اليوم، ثم حدّث حالة الإنتاج.'],
+      ['فريق النشر','استخدم Today Board لمعرفة مواد اليوم والغد. بعد النشر ضع رابط المنشور النهائي وغير الحالة إلى منشور.']
+    ];
+    return <div>
+      <SectionTitle icon="؟" title="دليل استخدام النسخة التشغيلية" subtitle="تعريف سريع بما تحتويه اللوحة وكيف يستخدمها كل دور من بداية الحملة حتى نهايتها." />
+      <div className="rounded-3xl overflow-hidden border border-stone-200 bg-white shadow-sm mb-5">
+        <img src={visualAssets.rolesGuide} alt="كيف يستخدم كل دور اللوحة؟" className="w-full h-auto block" loading="lazy" />
+      </div>
+      <div className="rounded-3xl bg-white border p-6 mb-5">
+        <h3 className="text-xl font-bold text-emerald-900 mb-3">ما هذه النسخة؟</h3>
+        <p className="leading-8 text-stone-700">هذه نسخة تشغيلية تفاعلية تجمع خطة الحملة، النصوص النهائية، روابط المقاطع، حالة المصدر، حالة التنفيذ، تعليمات التصميم، وموجزات النسخ للذكاء الاصطناعي. هدفها تقليل الرجوع إلى ملفات Markdown أو Excel أثناء التنفيذ اليومي.</p>
+        <div className="mt-4 grid md:grid-cols-3 gap-3">
+          <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-4"><b>تُحفظ الحالات محليًا</b><p className="text-sm mt-1">التعديلات تحفظ في نفس المتصفح عبر localStorage.</p></div>
+          <div className="rounded-2xl bg-amber-50 border border-amber-100 p-4"><b>الصور والروابط</b><p className="text-sm mt-1">يمكن إضافة رابط صورة أو ملف تصميم لكل مادة داخل التفاصيل.</p></div>
+          <div className="rounded-2xl bg-blue-50 border border-blue-100 p-4"><b>النقل بين الأجهزة</b><p className="text-sm mt-1">استخدم تصدير JSON/CSV لحفظ الحالة أو مشاركتها.</p></div>
+        </div>
+      </div>
+      <div className="grid lg:grid-cols-2 gap-4 mb-6">
+        {roleCards.map(([title, text]) => <div key={title} className="rounded-2xl bg-white border p-5">
+          <h3 className="font-bold text-lg mb-2">{title}</h3>
+          <p className="text-sm leading-7 text-stone-700">{text}</p>
+        </div>)}
+      </div>
+      <div className="rounded-2xl bg-white border p-5">
+        <h3 className="font-bold text-lg mb-3">طريقة التشغيل اليومية المقترحة</h3>
+        <ol className="list-decimal pr-6 space-y-2 text-stone-700 leading-7">
+          <li>راجع صفحة <b>تشغيل اليوم</b> صباحًا وحدد ما سينشر وما يلزم إكماله.</li>
+          <li>افتح بطاقة كل مادة وراجع النص والروابط وحالة المصدر.</li>
+          <li>مدير التحرير يعتمد النص أو يضع ملاحظاته في خانة التحرير.</li>
+          <li>المصمم/المونتير ينسخ Brief الإنتاج ويضع رابط التصميم أو الصورة المرجعية.</li>
+          <li>بعد الاعتماد، غيّر الحالة إلى <b>مجدول</b>، وبعد النشر إلى <b>منشور</b> وضع رابط المنشور النهائي.</li>
+          <li>في نهاية اليوم صدّر CSV/JSON عند الحاجة لحفظ تقدم العمل.</li>
+        </ol>
+      </div>
+      <div className="rounded-2xl bg-red-50 border border-red-200 p-5 mt-5 text-red-800">
+        <b>تنبيه مهم:</b> المواد ذات الحالة "يحتاج مطابقة" أو "يحتاج مراجعة فقهية" لا تُنشر قبل اعتماد مدير التحرير.
+      </div>
+    </div>
+  }
+
+  function renderRoadmap() {
+    const phaseOrder = [
+      ['إيقاظ الشوق والاستعداد', [1,2,3,4,5], 'من الشوق إلى الاستعداد القلبي'],
+      ['العشر والعمل الصالح', [6,7,8,9,10,11,12], 'موسم عمل للحاج وغير الحاج'],
+      ['التروية وعرفة', [13,14], 'الذروة الروحية والتشغيلية'],
+      ['العيد وأيام التشريق', [15,16,17,18], 'الفرح، الأخلاق، ورسالة الأمة'],
+      ['المدينة وما بعد الحج', [19,20,21], 'المحبة وحفظ أثر الحج']
+    ];
+    return <div>
+      <SectionTitle icon="🗺" title="المخطط الزمني الرئيسي للحملة" subtitle="رؤية الصورة الكبيرة من بداية الحملة حتى نهايتها." />
+      {visualAssets.roadmap ? (
+        <div className="rounded-3xl overflow-hidden border border-stone-200 bg-white shadow-sm mb-5">
+          <img src={visualAssets.roadmap} alt="المخطط الزمني الرئيسي للحملة" className="w-full h-auto block" loading="lazy" />
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 text-amber-800 p-4 mb-5 text-sm">
+          لم يصل رابط Cloudflare الخاص بصورة المخطط الزمني الرئيسي بعد. عند إضافته في المتغير <b>visualAssets.roadmap</b> ستظهر الصورة هنا تلقائيًا.
+        </div>
+      )}
+      <div className="space-y-5">
+        {phaseOrder.map(([phase, dayNums, desc], idx) => {
+          const phaseDays = days.filter(d => dayNums.includes(d.day));
+          const approved = phaseDays.filter(d => ['معتمد','مجدول','منشور'].includes(d.campaignStatus)).length;
+          const pct = Math.round((approved / phaseDays.length) * 100);
+          return <div key={phase} className="rounded-3xl bg-white border p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 className="text-xl font-bold text-emerald-900">{idx+1}. {phase}</h3>
+                <p className="text-sm text-stone-500 mt-1">{desc}</p>
+              </div>
+              <div className="text-sm text-stone-600">تقدم المرحلة: <b>{pct}%</b></div>
+            </div>
+            <div className="h-2 bg-stone-100 rounded-full overflow-hidden mb-4"><div className="h-full bg-emerald-600" style={{width:pct+'%'}}></div></div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
+              {phaseDays.map(d => <button key={d.id} onClick={()=>setSelected(d)} className={cls('text-right rounded-2xl border p-3 hover:shadow-md transition', d.day===14?'bg-amber-50 border-amber-200': 'bg-stone-50 border-stone-200')}>
+                <div className="flex items-center justify-between mb-2"><Badge className="bg-white text-stone-700 border-stone-200">اليوم {d.day}</Badge><span className="text-xs">{d.type}</span></div>
+                <p className="font-bold text-sm text-stone-800 line-clamp-2">{d.title}</p>
+                <div className="mt-2 flex flex-wrap gap-1"><Badge className={statusClass(d.campaignStatus)}>{d.campaignStatus}</Badge></div>
+              </button>)}
+            </div>
+          </div>
+        })}
+      </div>
+      <div className="rounded-2xl bg-white border p-5 mt-5">
+        <h3 className="font-bold mb-3">نقاط الذروة</h3>
+        <div className="grid md:grid-cols-3 gap-3">
+          <div className="rounded-xl bg-amber-50 border border-amber-200 p-4"><b>اليوم 13: التروية</b><p className="text-sm mt-1">تجهيز القلب والنية قبل عرفة.</p></div>
+          <div className="rounded-xl bg-red-50 border border-red-200 p-4"><b>اليوم 14: عرفة</b><p className="text-sm mt-1">حزمة نشر خاصة وجدولة مسبقة.</p></div>
+          <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4"><b>الأيام 19-21</b><p className="text-sm mt-1">المدينة وحفظ أثر الحج بعد الرجوع.</p></div>
+        </div>
+      </div>
+    </div>
+  }
+
+
+
+  function handleLogin(e) {
+    e.preventDefault();
+    if(loginPassword.trim() === APP_PASSWORD) {
+      localStorage.setItem('hajjDashboardAuth','ok');
+      setAuthenticated(true);
+      setLoginError('');
+    } else {
+      setLoginError('كلمة المرور غير صحيحة');
+    }
+  }
+
+  function LoginScreen() {
+    return <div className="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-stone-100 via-amber-50 to-emerald-50">
+      <div className="absolute inset-0 opacity-30" style={{backgroundImage:'radial-gradient(circle at 20% 20%, rgba(6,78,59,.12), transparent 26%), radial-gradient(circle at 80% 80%, rgba(217,177,88,.18), transparent 28%)'}}></div>
+      <form onSubmit={handleLogin} className="relative w-full max-w-md rounded-3xl border border-white/70 glass-card shadow-2xl p-8 animate-fade-up">
+        <div className="text-center mb-6">
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-emerald-900 text-amber-200 flex items-center justify-center text-3xl soft-float">🕋</div>
+          <h1 className="text-2xl font-black text-emerald-950 mt-4">لوحة تشغيل حملة الحج</h1>
+          <p className="text-sm text-stone-500 mt-2">هذه الصفحة غير مدرجة ومخصصة لفريق الحملة والإدارة.</p>
+        </div>
+        <label className="text-sm font-bold text-stone-700">كلمة المرور</label>
+        <input type="password" value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} autoFocus className="mt-2 w-full rounded-2xl border border-stone-200 bg-white p-3 text-center tracking-widest" placeholder="••••••" />
+        {loginError && <p className="text-red-600 text-sm mt-2">{loginError}</p>}
+        <button className="mt-5 w-full rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white p-3 font-bold">دخول</button>
+        <p className="text-[11px] leading-5 text-stone-400 mt-4 text-center">تنبيه: هذه حماية دخول بسيطة داخل الواجهة، وليست بديلًا عن حماية خادمية إذا كانت البيانات شديدة الحساسية.</p>
+      </form>
+    </div>
+  }
+
+
+  function renderDashboard() {
+    const progress = Math.round((stats.approved / stats.total) * 100);
+    return <div>
+      <SectionTitle icon="▣" title="لوحة التحكم التنفيذية" subtitle="نظرة شاملة على الحملة وحالة التنفيذ الحالية." />
+      <div className="rounded-3xl overflow-hidden border border-stone-200 bg-white shadow-sm mb-6 hover-lift glow-card">
+        <img src={visualAssets.hero} alt="الحج: رحلة القلب ورسالة الأمة" className="w-full h-auto block" loading="lazy" />
+      </div>
+      <div className="rounded-3xl bg-gradient-to-l from-emerald-900 to-emerald-700 text-white p-6 mb-6">
+        <h1 className="text-3xl font-bold">الحج: رحلة القلب ورسالة الأمة</h1>
+        <p className="mt-2 text-emerald-100">لوحة تشغيل v2 لإدارة التحرير والإنتاج والروابط والنشر طوال 21 يومًا.</p>
+        <div className="mt-5 bg-white/10 rounded-full h-3 overflow-hidden"><div style={{width: progress+'%'}} className="h-full bg-amber-300"></div></div>
+        <p className="text-sm mt-2">نسبة المواد المعتمدة/المجدولة/المنشورة: {progress}%</p>
+      </div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
+        {[
+          ['الأيام', stats.total, 'bg-emerald-50 text-emerald-800'],
+          ['معتمد/مجدول/منشور', stats.approved, 'bg-blue-50 text-blue-800'],
+          ['منشور فعليًا', stats.done, 'bg-teal-50 text-teal-800'],
+          ['تحتاج مراجعة', stats.needsReview, 'bg-amber-50 text-amber-800'],
+          ['روابط المقاطع', stats.clips, 'bg-stone-50 text-stone-800'],
+          ['مصادر تحتاج إنتاج', stats.sourceNeeds, 'bg-orange-50 text-orange-800']
+        ].map(([l,v,c]) => <div key={l} className={cls('rounded-2xl border p-4', c)}><p className="text-xs opacity-80">{l}</p><p className="text-3xl font-black mt-1">{v}</p></div>)}
+      </div>
+      <div className="grid lg:grid-cols-2 gap-4">
+        <div className="rounded-2xl bg-white border p-5">
+          <h3 className="font-bold mb-3">المواد الحرجة</h3>
+          <div className="space-y-2">{days.filter(d=>d.editorialStatus.includes('يحتاج') || d.sourceStatus.includes('يحتاج')).slice(0,8).map(d=><button key={d.id} onClick={()=>setSelected(d)} className="w-full text-right rounded-xl border p-3 hover:bg-stone-50"><b>اليوم {d.day}:</b> {d.title} <Badge className={statusClass(d.editorialStatus)}>{d.editorialStatus}</Badge></button>)}</div>
+        </div>
+        <div className="rounded-2xl bg-white border p-5">
+          <h3 className="font-bold mb-3">إجراءات سريعة</h3>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={exportCampaign} className="rounded-xl bg-emerald-700 text-white px-4 py-2">تصدير حالة الحملة CSV</button>
+            <button onClick={exportClips} className="rounded-xl bg-stone-700 text-white px-4 py-2">تصدير مكتبة المقاطع CSV</button>
+            <button onClick={exportJSON} className="rounded-xl bg-blue-700 text-white px-4 py-2">تصدير الحالة JSON</button>
+            <button onClick={()=>downloadFile('hajj_campaign_structured_notes.json', JSON.stringify(notes, null, 2), 'application/json;charset=utf-8')} className="rounded-xl bg-amber-700 text-white px-4 py-2">تصدير الملاحظات JSON</button>
+            <button onClick={()=>{localStorage.removeItem('hajjCampaignV2State'); location.reload();}} className="rounded-xl bg-red-50 text-red-700 border border-red-200 px-4 py-2">مسح الحالات المحلية</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  function renderToday() {
+    const item = days.find(d=>d.day===Number(todayDay)) || days[0];
+    const next = days.find(d=>d.day===Number(todayDay)+1);
+    return <div>
+      <SectionTitle icon="◎" title="تشغيل اليوم" subtitle="صفحة عملية لما يجب على الفريق إنجازه اليوم وما يلحقه غدًا." />
+      <div className="mb-4 flex flex-wrap gap-2 items-center">
+        <label className="text-sm font-bold">اختر اليوم:</label>
+        <select value={todayDay} onChange={e=>setTodayDay(Number(e.target.value))} className="rounded-xl border p-2 bg-white">
+          {days.map(d=><option key={d.id} value={d.day}>اليوم {d.day} — {d.title}</option>)}
+        </select>
+      </div>
+      <div className="grid lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2"><DayCard item={item} onOpen={setSelected} updateField={updateField} /></div>
+        <div className="rounded-2xl bg-white border p-4">
+          <h3 className="font-bold mb-3">ما الذي لم يكتمل؟</h3>
+          <ul className="space-y-2 text-sm">
+            <li className="flex justify-between"><span>حالة الحملة</span><Badge className={statusClass(item.campaignStatus)}>{item.campaignStatus}</Badge></li>
+            <li className="flex justify-between"><span>حالة التحرير</span><Badge className={statusClass(item.editorialStatus)}>{item.editorialStatus}</Badge></li>
+            <li className="flex justify-between"><span>حالة الإنتاج</span><Badge className={statusClass(item.productionStatus)}>{item.productionStatus}</Badge></li>
+            <li className="flex justify-between"><span>حالة المصدر</span><Badge className={sourceClass(item.sourceStatus)}>{item.sourceStatus}</Badge></li>
+          </ul>
+          <div className="mt-4 flex flex-col gap-2">
+            <CopyButton label="نسخ نصوص اليوم" text={`الغلاف:\n${item.coverText}\n\nالكابشن:\n${item.caption}\n\nستوري:\n${item.story}`} />
+            <CopyButton label="نسخ Brief المصمم" text={makeDesignBrief(item)} />
+            <CopyButton label="نسخ Brief المونتير" text={makeMotionBrief(item)} />
+          </div>
+        </div>
+      </div>
+      {next && <div className="mt-5"><h3 className="font-bold mb-3">استعداد الغد</h3><DayCard item={next} onOpen={setSelected} updateField={updateField} /></div>}
+    </div>
+  }
+
+  function renderTimeline() {
+    return <div>
+      <SectionTitle icon="☷" title="الخطة الزمنية والفلاتر" subtitle="تصفية المواد حسب المرحلة والنوع والحالة والمراجعة." />
+      <div className="rounded-2xl bg-white border p-4 mb-5 grid md:grid-cols-5 gap-3">
+        <input placeholder="بحث..." value={filters.q} onChange={e=>setFilters({...filters,q:e.target.value})} className="rounded-xl border p-2" />
+        <select value={filters.phase} onChange={e=>setFilters({...filters,phase:e.target.value})} className="rounded-xl border p-2">{phases.map(x=><option key={x}>{x}</option>)}</select>
+        <select value={filters.type} onChange={e=>setFilters({...filters,type:e.target.value})} className="rounded-xl border p-2">{types.map(x=><option key={x}>{x}</option>)}</select>
+        <select value={filters.status} onChange={e=>setFilters({...filters,status:e.target.value})} className="rounded-xl border p-2"><option>الكل</option>{campaignStatuses.map(x=><option key={x}>{x}</option>)}</select>
+        <select value={filters.review} onChange={e=>setFilters({...filters,review:e.target.value})} className="rounded-xl border p-2"><option>الكل</option><option>يحتاج</option><option>معتمد</option><option>مطابقة</option><option>فقهية</option></select>
+      </div>
+      <div className="grid lg:grid-cols-2 gap-4">{filtered.map(d=><DayCard key={d.id} item={d} onOpen={setSelected} updateField={updateField} />)}</div>
+    </div>
+  }
+
+  function renderEditorial() {
+    const rows = days.filter(d => d.editorialStatus !== 'معتمد' || d.reviewStatus.includes('يحتاج') || d.reviewStatus.includes('مستلهم'));
+    return <div>
+      <SectionTitle icon="✎" title="لوحة مدير التحرير" subtitle="المواد التي تحتاج مطابقة، اعتماد، أو مراجعة حساسة." />
+      <div className="space-y-3">{rows.map(d=><div key={d.id} className="rounded-2xl bg-white border p-4">
+        <div className="flex flex-wrap justify-between gap-3">
+          <div><h3 className="font-bold">اليوم {d.day} — {d.title}</h3><p className="text-sm text-stone-500">{d.reviewStatus} | {d.sourceStatus}</p></div>
+          <div className="flex gap-2"><StatusSelect value={d.editorialStatus} options={editorialStatuses} onChange={v=>updateField(d.id,'editorialStatus',v)} /><button onClick={()=>setSelected(d)} className="rounded-lg bg-emerald-700 text-white px-3 py-1 text-sm">فتح</button></div>
+        </div>
+        <p className="mt-3 text-sm line-clamp-2 text-stone-700">{d.caption}</p>
+        <textarea value={d.notesEditorial} onChange={e=>updateField(d.id,'notesEditorial',e.target.value)} className="mt-3 w-full rounded-xl border p-2 text-sm" placeholder="ملاحظات التحرير تحفظ تلقائيًا..."></textarea>
+      </div>)}</div>
+    </div>
+  }
+
+  function renderProduction() {
+    return <div>
+      <SectionTitle icon="▤" title="لوحة الإنتاج Kanban" subtitle="تتبع التصميم والمونتاج والاعتماد حتى النشر." />
+      <div className="grid md:grid-cols-3 xl:grid-cols-7 gap-3 overflow-x-auto pb-2">
+        {productionStatuses.map(st => <div key={st} className="rounded-2xl bg-stone-100 border border-stone-200 p-3 min-h-[350px]">
+          <h3 className="font-bold text-sm mb-3 flex justify-between"><span>{st}</span><span>{days.filter(d=>d.productionStatus===st).length}</span></h3>
+          <div className="space-y-2">{days.filter(d=>d.productionStatus===st).map(d=><div key={d.id} className="rounded-xl bg-white border p-3">
+            <p className="text-xs text-stone-500">اليوم {d.day} | {d.type}</p>
+            <h4 className="font-bold text-sm">{d.title}</h4>
+            <div className="mt-2 flex gap-1 flex-wrap"><button onClick={()=>setSelected(d)} className="text-xs rounded bg-emerald-700 text-white px-2 py-1">فتح</button><CopyButton label="Brief" text={d.type.includes('Reel') ? makeMotionBrief(d) : makeDesignBrief(d)} /></div>
+            <select value={d.productionStatus} onChange={e=>updateField(d.id,'productionStatus',e.target.value)} className="mt-2 w-full rounded border p-1 text-xs">{productionStatuses.map(x=><option key={x}>{x}</option>)}</select>
+          </div>)}</div>
+        </div>)}
+      </div>
+    </div>
+  }
+
+  function renderClips() {
+    const list = clipLinksData.filter(c => (!clipSearch || [c.title,c.usage,c.source,c.notes,c.status,c.mainLink].join(' ').includes(clipSearch)) && (clipStatusFilter==='الكل' || c.status.includes(clipStatusFilter)));
+    return <div>
+      <SectionTitle icon="🔗" title="مكتبة المقاطع والروابط" subtitle="روابط المقاطع الأساسية والمساندة والبدائل مرتبطة بأيام الحملة." />
+      <div className="rounded-2xl bg-white border p-4 mb-4 flex flex-wrap gap-3">
+        <input value={clipSearch} onChange={e=>setClipSearch(e.target.value)} className="rounded-xl border p-2 flex-1 min-w-[220px]" placeholder="بحث في العنوان/الاستخدام/المصدر/الرابط..." />
+        <select value={clipStatusFilter} onChange={e=>setClipStatusFilter(e.target.value)} className="rounded-xl border p-2"><option>الكل</option><option>نُشر</option><option>لم يُنشر</option><option>غير منشور</option><option>يحتاج إنتاج</option></select>
+        <button onClick={exportClips} className="rounded-xl bg-stone-800 text-white px-4 py-2">تصدير CSV</button>
+      </div>
+      <div className="mb-3 text-sm text-stone-600">عدد النتائج: <b>{list.length}</b> من أصل {clipLinksData.length}</div>
+      <div className="grid lg:grid-cols-2 gap-3">{list.map((c,i)=><ClipCard key={i} clip={c} />)}</div>
+    </div>
+  }
+
+  function renderArafah() {
+    const arafahClips = clipLinksData.filter(c => Number(c.day)===14);
+    return <div>
+      <SectionTitle icon="☀" title="غرفة عمليات يوم عرفة" subtitle="مواد يوم عرفة تُراجع وتُجدول مسبقًا قبل يوم النشر." />
+      <div className="rounded-2xl border border-red-200 bg-red-50 text-red-800 p-4 mb-5 font-bold">تنبيه: لا تُعتمد مواد يوم عرفة إلا بعد مراجعة تحريرية وشرعية نهائية.</div>
+      <div className="grid lg:grid-cols-2 gap-4">
+        {arafahSpecialData.map(a=><div key={a.id} className="rounded-2xl bg-white border p-4">
+          <div className="flex justify-between"><Badge className="bg-amber-50 text-amber-700 border-amber-200">{a.time}</Badge><Badge className="bg-blue-50 text-blue-700 border-blue-200">{a.type}</Badge></div>
+          <h3 className="font-bold text-lg mt-3">{a.title}</h3>
+          <TextBlock title="الغلاف" text={a.coverText} />
+          <div className="mt-3"><TextBlock title="الكابشن" text={a.caption} /></div>
+        </div>)}
+      </div>
+      <h3 className="font-bold text-xl mt-6 mb-3">مقاطع عرفة المرتبطة</h3>
+      <div className="grid lg:grid-cols-2 gap-3">{arafahClips.map((c,i)=><ClipCard key={i} clip={c} />)}</div>
+    </div>
+  }
+
+  function renderX() {
+    const xs = days.filter(d => d.xPriority.includes('عالية'));
+    return <div>
+      <SectionTitle icon="𝕏" title="مواد منصة X" subtitle="الأفكار الفكرية والأممية والثريدات المناسبة لمنصة X." />
+      <div className="space-y-3">{xs.map(d=><div key={d.id} className="rounded-2xl bg-white border p-4">
+        <div className="flex justify-between gap-3"><h3 className="font-bold">اليوم {d.day} — {d.title}</h3><CopyButton text={d.xText} /></div>
+        <p className="text-sm text-stone-700 mt-2 whitespace-pre-line">{d.xText}</p>
+      </div>)}</div>
+    </div>
+  }
+
+  function renderTranslation() {
+    const trs = days.filter(d => d.transPriority.includes('عالية'));
+    return <div>
+      <SectionTitle icon="🌐" title="لوحة الترجمة" subtitle="المواد المرشحة للترجمة مع النص العربي وأولوية التنفيذ." />
+      <div className="grid lg:grid-cols-2 gap-3">{trs.map(d=><div key={d.id} className="rounded-2xl bg-white border p-4">
+        <div className="flex justify-between"><h3 className="font-bold">اليوم {d.day} — {d.title}</h3><Badge className={priorityClass(d.transPriority)}>{d.transPriority}</Badge></div>
+        <p className="text-sm text-stone-600 mt-2 line-clamp-2">{d.caption}</p>
+        <div className="mt-3 flex gap-2"><CopyButton label="نسخ العربي للترجمة" text={`${d.coverText}\n\n${d.caption}`} /><button onClick={()=>setSelected(d)} className="rounded-lg bg-emerald-700 text-white px-3 py-1 text-xs">تفاصيل</button></div>
+      </div>)}</div>
+    </div>
+  }
+
+  function renderGuidelines() {
+    return <div>
+      <SectionTitle icon="🎨" title="الإرشادات الفنية" subtitle="مرجع سريع للمصمم والمونتير." />
+      <div className="grid lg:grid-cols-2 gap-4 mb-5">
+        <div className="rounded-3xl overflow-hidden border border-stone-200 bg-white shadow-sm">
+          <img src={visualAssets.visualIdentity} alt="الهوية البصرية المرجعية" className="w-full h-auto block" loading="lazy" />
+        </div>
+        <div className="rounded-3xl overflow-hidden border border-stone-200 bg-white shadow-sm">
+          <img src={visualAssets.designDosDonts} alt="ما الذي نريده وما الذي نتجنبه؟" className="w-full h-auto block" loading="lazy" />
+        </div>
+      </div>
+      <div className="grid lg:grid-cols-2 gap-4">
+        <div className="rounded-2xl bg-white border p-4"><h3 className="font-bold mb-3">الألوان</h3>{guidelinesData.colors.map(c=><div key={c.name} className="flex items-center gap-3 mb-2"><span style={{background:c.hex}} className="w-8 h-8 rounded-full border"></span><span>{c.name} — {c.usage}</span></div>)}</div>
+        <div className="rounded-2xl bg-white border p-4"><h3 className="font-bold mb-3">المقاسات</h3>{guidelinesData.sizes.map(s=><p key={s.format} className="mb-2"><b>{s.format}:</b> {s.res}</p>)}</div>
+        <div className="rounded-2xl bg-white border p-4"><h3 className="font-bold mb-3">قواعد الريلز</h3><ul className="list-disc pr-6 space-y-2">{guidelinesData.rules.map(r=><li key={r}>{r}</li>)}</ul></div>
+        <div className="rounded-2xl bg-white border p-4"><h3 className="font-bold mb-3">مخرجات التسليم</h3><ul className="list-disc pr-6 space-y-2">{guidelinesData.deliverables.map(r=><li key={r}>{r}</li>)}</ul></div>
+      </div>
+    </div>
+  }
+
+  function renderChecklists() {
+    const lists = {
+      'مدير الحملة':['توافق التسلسل الزمني مع تاريخ النشر الفعلي','جدولة مواد عرفة مسبقًا','تجهيز نسخ Shorts','انتقاء مواد X','وجود خطة احتياط إذا تأخر إنتاج أحد المقاطع'],
+      'مدير التحرير':['مطابقة العبارات المنسوبة حرفيًا للمصدر','تمييز الاقتباس الحرفي من التحرير المستلهم','مراجعة الأبواب الفقهية','مراجعة محور المدينة والزيارة بدقة ووقار','التأكد من نبرة الخطاب للحاج وغير الحاج'],
+      'المصمم/المونتير':['النص داخل التصميم قصير ومقروء','الهوامش الآمنة للريلز محفوظة','الشعار لا يزاحم النص','لا صور قاسية في منشورات الكفن/الموت/الأضحية','لكل ريل صورة غلاف واضحة','حفظ الملفات وفق نظام التسمية']
+    };
+    return <div>
+      <SectionTitle icon="☑" title="قوائم التحقق" subtitle="قوائم عملية قابلة للتأشير." />
+      <div className="grid lg:grid-cols-3 gap-4">{Object.entries(lists).map(([title,items])=><div key={title} className="rounded-2xl bg-white border p-4"><h3 className="font-bold mb-3">{title}</h3>{items.map(x=><label key={x} className="flex gap-2 items-start mb-3 text-sm"><input type="checkbox" className="mt-1"/><span>{x}</span></label>)}</div>)}</div>
+    </div>
+  }
+
+
+  function renderActivity() {
+    return <div>
+      <SectionTitle icon="🕘" title="سجل النشاط" subtitle="من قام بماذا؟ سجل محلي للتعديلات على الحالات والملاحظات والروابط." />
+      <div className="rounded-2xl bg-white border p-4 mb-4 flex flex-wrap gap-3 items-center justify-between">
+        <div>
+          <p className="font-bold text-stone-800">المستخدم الحالي: {currentUser}</p>
+          <p className="text-sm text-stone-500">يتم تسجيل التغييرات باسم العضو المحدد في القائمة الجانبية.</p>
+        </div>
+        <button onClick={()=>{setActivityLog([]); localStorage.removeItem('hajjDashboardActivityLog');}} className="rounded-xl bg-red-50 text-red-700 border border-red-200 px-4 py-2 text-sm">مسح السجل المحلي</button>
+      </div>
+      <ActivityLog items={activityLog} />
+    </div>
+  }
+
+
+  let content;
+  if(active==='dashboard') content = renderDashboard();
+  if(active==='instructions') content = renderInstructions();
+  if(active==='roadmap') content = renderRoadmap();
+  if(active==='today') content = renderToday();
+  if(active==='timeline') content = renderTimeline();
+  if(active==='editorial') content = renderEditorial();
+  if(active==='production') content = renderProduction();
+  if(active==='clips') content = renderClips();
+  if(active==='arafah') content = renderArafah();
+  if(active==='x') content = renderX();
+  if(active==='translation') content = renderTranslation();
+  if(active==='guidelines') content = renderGuidelines();
+  if(active==='activity') content = renderActivity();
+  if(active==='checklists') content = renderChecklists();
+
+  if(!authenticated) return <LoginScreen />;
+
+  return <div className="min-h-screen">
+    <aside className="fixed top-0 right-0 w-72 h-screen bg-white border-l border-stone-200 p-4 overflow-y-auto scrollbar-thin hidden lg:block">
+      <div className="mb-5"><h1 className="font-black text-xl text-emerald-900">Hajj Dashboard v5</h1><p className="text-xs text-stone-500">تشغيل الحملة من البداية للنهاية</p><p className="mt-2 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-800 p-2 text-[11px] leading-5">{syncStatus}</p></div>
+      <div className="rounded-2xl bg-stone-50 border border-stone-200 p-3 mb-4">
+        <label className="text-xs font-bold text-stone-600">المستخدم الحالي</label>
+        <select value={currentUser} onChange={e=>setCurrentUser(e.target.value)} className="mt-2 w-full rounded-xl border border-stone-200 bg-white p-2 text-sm">
+          {teamMembers.map(m=><option key={m} value={m}>{m}</option>)}
+        </select>
+        <button onClick={()=>{localStorage.removeItem('hajjDashboardAuth'); setAuthenticated(false); setLoginPassword('');}} className="mt-2 w-full rounded-xl bg-white border border-stone-200 hover:bg-stone-100 px-3 py-2 text-xs text-stone-600">تسجيل خروج</button>
+      </div>
+      <nav className="space-y-1">{nav.map(([key,label,icon]) => <button key={key} onClick={()=>setActive(key)} className={cls('w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-right', active===key?'bg-emerald-700 text-white':'hover:bg-stone-100 text-stone-700')}><span>{icon}</span><span>{label}</span></button>)}</nav>
+    </aside>
+    <div className="lg:mr-72">
+      <div className="lg:hidden sticky top-0 bg-white border-b p-3 z-20 grid grid-cols-2 gap-2">
+        <select value={active} onChange={e=>setActive(e.target.value)} className="w-full rounded-xl border p-2">{nav.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select>
+        <select value={currentUser} onChange={e=>setCurrentUser(e.target.value)} className="w-full rounded-xl border p-2">{teamMembers.map(m=><option key={m} value={m}>{m}</option>)}</select>
+      </div>
+      <main className="p-4 lg:p-8 max-w-7xl mx-auto">{content}</main>
+    </div>
+    <DetailModal item={selectedFull} onClose={()=>setSelected(null)} updateField={updateField} notes={notes} addNote={addNote} closeNote={closeNote} approveItem={approveItem} />
+  </div>
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
