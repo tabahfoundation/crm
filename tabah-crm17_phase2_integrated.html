@@ -888,6 +888,30 @@ const TB={
 <tr><td>${sectionsHtml}</td></tr>
 <tr><td style="padding:14px;text-align:center;background:#F8FAF9;font-size:11px;color:#999">مبادرات طابة &bull; Tabah Initiatives</td></tr>
 </table></td></tr></table>
+<script src="frontend/js/api-client.js"></script>
+<script src="frontend/js/data-providers.js"></script>
+<script>
+(function(){
+  if(!window.TabahLegacy || !window.TabahProviders) return;
+  const {App,Auth,DB,P,toast} = window.TabahLegacy;
+  const tr = (ar,en)=> (localStorage.getItem('tb_lang')==='en'?en:ar);
+  const origDoLogin = App.doLogin.bind(App);
+  App.doLogin = async function(){
+    if(!window.TabahCRMConfig.USE_BACKEND_API) return origDoLogin();
+    const email=(document.getElementById('l-user')?.value||'').trim();
+    const password=(document.getElementById('l-pass')?.value||'');
+    const err=document.getElementById('login-err');
+    try{ const r=await window.TabahApiClient.login(email,password); if(r.token) window.TabahApiClient.setToken(r.token); const me=await window.TabahApiClient.me(); Auth.cur={id:me.id,name:me.name,username:me.email,roleName:me.roleName||'API User'}; App.afterLogin(); }
+    catch(e){ if(err) err.textContent = tr('فشل تسجيل الدخول من الخادم','Backend login failed'); }
+  };
+  const oldFilterContacts = P.filterContacts.bind(P);
+  P.filterContacts = async function(){
+    if(!window.TabahCRMConfig.USE_BACKEND_API) return oldFilterContacts();
+    try{ window._apiContacts = await window.TabahProviders.contacts.list(()=>DB.getContacts()); }catch(e){ toast(tr('تعذر تحميل جهات الاتصال من الخادم','Failed to load contacts from backend'),'wrn'); }
+    return oldFilterContacts();
+  };
+})();
+</script>
 </body></html>`;
   },
 
@@ -2690,8 +2714,83 @@ observer.observe(document.body, { childList: true, subtree: true });
     DB.addNotification(tr('تم تحديث النموذج الأولي - المرحلة الثانية','Prototype updated - Phase 2'),PATCH_VERSION,'success');
   }
   if(Auth.cur){ App.buildNav(); App.addTopbarEnhancements(); if(App.page) App.go(App.page); }
+  window.TabahLegacy = { App, Auth, DB, P, Modal, toast };
 })();
 </script>
 
+<script src="frontend/js/api-client.js"></script>
+<script src="frontend/js/data-providers.js"></script>
+<script>
+(function(){
+  if(!window.TabahLegacy || !window.TabahProviders) return;
+  const {App,Auth,DB,P,toast} = window.TabahLegacy;
+  const tr = (ar,en)=> (localStorage.getItem('tb_lang')==='en'?en:ar);
+  const origDoLogin = App.doLogin.bind(App);
+  App.doLogin = async function(){
+    if(!window.TabahCRMConfig.USE_BACKEND_API) return origDoLogin();
+    const email=(document.getElementById('l-user')?.value||'').trim();
+    const password=(document.getElementById('l-pass')?.value||'');
+    const err=document.getElementById('login-err');
+    try{ const r=await window.TabahApiClient.login(email,password); if(r.token) window.TabahApiClient.setToken(r.token); const me=await window.TabahApiClient.me(); Auth.cur={id:me.id,name:me.name,username:me.email,roleName:me.roleName||'API User'}; App.afterLogin(); }
+    catch(e){ if(err) err.textContent = tr('فشل تسجيل الدخول من الخادم','Backend login failed'); }
+  };
+  const oldFilterContacts = P.filterContacts.bind(P);
+  P.filterContacts = async function(){
+    if(!window.TabahCRMConfig.USE_BACKEND_API) return oldFilterContacts();
+    try{ window._apiContacts = await window.TabahProviders.contacts.list(()=>DB.getContacts()); }catch(e){ toast(tr('تعذر تحميل جهات الاتصال من الخادم','Failed to load contacts from backend'),'wrn'); }
+    return oldFilterContacts();
+  };
+})();
+</script>
 </body>
-</html>
+</html><script>
+(function(){
+  if(!window.TabahLegacy || !window.TabahProviders) return;
+  const {App,Auth,DB,P,toast,Modal} = window.TabahLegacy;
+  const tr=(ar,en)=>localStorage.getItem('tb_lang')==='en'?en:ar;
+  function showApiError(e){
+    if(e?.type==='unauthorized'){ toast(tr('انتهت الجلسة','Session expired'),'wrn'); App.logout(); return; }
+    if(e?.type==='forbidden'){ toast(tr('ليست لديك صلاحية','Permission denied'),'err'); return; }
+    if(e?.type==='validation'){ toast((e.data?.message)||tr('تحقق من الحقول','Validation error'),'err'); return; }
+    toast(tr('تعذر الاتصال بالخادم','API unavailable'),'err');
+  }
+
+  // Auth polish
+  const origLogout = App.logout.bind(App);
+  App.logout = async function(){ if(window.TabahCRMConfig.USE_BACKEND_API){ try{ await window.TabahApiClient.logout(); }catch(e){} } origLogout(); };
+
+  // Contacts CRUD wiring through provider
+  const origSaveContact = P.saveContact.bind(P);
+  P.saveContact = async function(id){
+    if(!window.TabahCRMConfig.USE_BACKEND_API) return origSaveContact(id);
+    const name=document.getElementById('cm-name')?.value?.trim();
+    const email=document.getElementById('cm-email')?.value?.trim();
+    const phone=document.getElementById('cm-phone')?.value?.trim();
+    const payload={full_name:name, emails:email?[email]:[], phones:phone?[phone]:[]};
+    try{ if(id){ await window.TabahProviders.contacts.update(id,payload,(x,p)=>origSaveContact(x)); } else { await window.TabahProviders.contacts.create(payload,(p)=>origSaveContact('')); } Modal.hide(); await P.filterContacts(); toast(tr('تم الحفظ عبر الخادم','Saved via API')); }
+    catch(e){ showApiError(e); }
+  };
+  const origDelContact=P.delContact.bind(P);
+  P.delContact=async function(id){ if(!window.TabahCRMConfig.USE_BACKEND_API) return origDelContact(id); try{ await window.TabahProviders.contacts.delete(id,(x)=>origDelContact(x)); await P.filterContacts(); toast(tr('تم الحذف','Deleted')); }catch(e){ showApiError(e);} };
+  const oldFilterContacts=P.filterContacts.bind(P);
+  P.filterContacts=async function(){ if(!window.TabahCRMConfig.USE_BACKEND_API) return oldFilterContacts(); try{ window._apiContacts=await window.TabahProviders.contacts.list(()=>DB.getContacts()); }catch(e){ showApiError(e);} return oldFilterContacts(); };
+
+  // Segments wiring through provider
+  const oldFilterSeg=P.filterSegments.bind(P); const oldSaveSeg=P.saveSeg.bind(P); const oldDelSeg=P.delSeg.bind(P);
+  P.filterSegments=async function(){ if(!window.TabahCRMConfig.USE_BACKEND_API) return oldFilterSeg(); try{ window._apiSegments=await window.TabahProviders.segments.list(()=>DB.getSegments()); }catch(e){ showApiError(e);} return oldFilterSeg(); };
+  P.saveSeg=async function(id){ if(!window.TabahCRMConfig.USE_BACKEND_API) return oldSaveSeg(id); const name=document.getElementById('sm-name')?.value?.trim(); const description=document.getElementById('sm-desc')?.value?.trim(); const payload={name,description}; try{ if(id) await window.TabahProviders.segments.update(id,payload,(x)=>oldSaveSeg(x)); else await window.TabahProviders.segments.create(payload,()=>oldSaveSeg('')); Modal.hide(); await P.filterSegments(); toast(tr('تم حفظ الشريحة','Segment saved')); }catch(e){ showApiError(e);} };
+  P.delSeg=async function(id){ if(!window.TabahCRMConfig.USE_BACKEND_API) return oldDelSeg(id); try{ await window.TabahProviders.segments.delete(id,(x)=>oldDelSeg(x)); await P.filterSegments(); toast(tr('تم حذف الشريحة','Segment deleted')); }catch(e){ showApiError(e);} };
+
+  // Notification bell minimal UI wiring
+  async function refreshNotifications(){
+    if(!window.TabahCRMConfig.USE_BACKEND_API) return;
+    try{ const count=await window.TabahProviders.notifications.unreadCount(); const bell=document.getElementById('tb-notif-count'); if(bell) bell.textContent=count.unread_count||0; }
+    catch(e){}
+  }
+  const oldTopbar=App.addTopbarEnhancements?.bind(App);
+  App.addTopbarEnhancements=function(){ if(oldTopbar) oldTopbar(); if(document.getElementById('tb-notif-btn')) return; const host=document.querySelector('.topbar-actions')||document.body; const btn=document.createElement('button'); btn.id='tb-notif-btn'; btn.className='btn btn-ghost btn-sm'; btn.innerHTML='🔔 <span id="tb-notif-count">0</span>'; btn.onclick=async()=>{ try{ const data=await window.TabahProviders.notifications.list(()=>({data:[]})); const items=(data.data?.data)||data.data||[]; Modal.show(tr('الإشعارات','Notifications'), `<div>${items.length?items.map(n=>`<div class='card' style='margin:6px 0;padding:8px'>${n.data?.type||n.type||''}<button class='btn btn-ghost btn-sm' onclick="window.TabahProviders.notifications.markRead('${n.id}')">${tr('قراءة','Read')}</button></div>`).join(''):`<p>${tr('لا توجد إشعارات','No notifications')}</p>`}</div>`, `<button class='btn btn-ghost' onclick="window.TabahProviders.notifications.markAllRead();Modal.hide();">${tr('تحديد الكل كمقروء','Mark all read')}</button>`);}catch(e){ showApiError(e);} }; host.appendChild(btn); refreshNotifications(); };
+
+  // Global search UI hook
+  const oldGo=App.go.bind(App); App.go=function(page){ oldGo(page); setTimeout(()=>{ if(document.getElementById('tb-global-search')) return; const host=document.querySelector('.topbar-actions')||document.body; const input=document.createElement('input'); input.id='tb-global-search'; input.placeholder=tr('بحث شامل...','Global search...'); input.className='input'; input.style.maxWidth='220px'; input.onchange=async()=>{ const q=input.value.trim(); if(q.length<2) return; try{ const res=await window.TabahProviders.search.run(q,['contacts','campaigns','templates','lists','segments','whatsapp'],()=>({data:[]})); const rows=(res.data||[]).map(r=>`<div class='card' style='margin:6px 0;padding:8px'><strong>${r.title}</strong><div>${r.subtitle||''}</div></div>`).join(''); Modal.show(tr('نتائج البحث','Search results'), rows||`<p>${tr('لا توجد نتائج','No results')}</p>`);}catch(e){ showApiError(e);} }; host.appendChild(input); },60); };
+})();
+</script>
